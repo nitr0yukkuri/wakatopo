@@ -3,7 +3,7 @@
 [日本語](README.md) | [English](README.en.md)
 
 <div align="center">
-  <a href="https://wakato.tech">
+  <a href="https://wakato-lp.pages.dev">
     <img src="https://raw.githubusercontent.com/nitr0yukkuri/wakatopo/preview-assets/preview.gif" alt="WAKATO | Living Planet preview" width="800" />
   </a>
 </div>
@@ -20,7 +20,7 @@
 
 天候、時間、季節、音、作品ごとの遷移演出が連動し、訪問者は情報を読むだけではなく、世界を探索するように作品へ触れていきます。
 
-[https://wakato.tech](https://wakato.tech)
+[https://wakato-lp.pages.dev](https://wakato-lp.pages.dev)
 
 > 最終更新: 2026-08-24
 
