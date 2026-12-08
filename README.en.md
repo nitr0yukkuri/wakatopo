@@ -3,7 +3,7 @@
 [日本語](README.md) | [English](README.en.md)
 
 <div align="center">
-  <a href="https://wakato.tech">
+  <a href="https://wakato-lp.pages.dev">
     <img src="https://raw.githubusercontent.com/nitr0yukkuri/wakatopo/preview-assets/preview.gif" alt="WAKATO | Living Planet preview" width="800" />
   </a>
 </div>
@@ -20,7 +20,7 @@
 
 Weather, time, seasons, sound, and transitions between works interact. Visitors do not simply read information; they explore and engage with the works as if discovering a world.
 
-[https://wakato.tech](https://wakato.tech)
+[https://wakato-lp.pages.dev](https://wakato-lp.pages.dev)
 
 > Last updated: 2026-08-24
 
