@@ -30,17 +30,16 @@ const copyByLang = {
             '2026',
             '技育博 Vol.6 企業賞(ウイングアーク1st) GitHub Planet',
             '技育CAMP Vol.19 最優秀賞 recaptchaゲーム',
+            '技育CAMP 2026 ハッカソン Vol.5 優秀賞 技術釣り',
             '技育CAMP 2026 ハッカソン Vol.6 サポーターズ賞「俺を捌け！」',
             '機械学習基盤体験型2daysサイバーエージェントインターンシップ 参加',
             'CSS Winner SOTD WAKATO | Living Planet Portfolio',
             'CSS Winner Star GitHub Planet',
             '技育博 Vol.1 展示　recaptchagame',
             'Demo Stage 最優秀賞 GitHub Planet',
-            'E展 企業賞 待つん屋（リーダー・バックエンド）',
-            'HACK STAGE｜GROST vol.1 優秀賞 ほしるべ（テックリード・フロントエンド）',
-            'GitHub Planet ProtoPedia 1,000閲覧突破',
+            'E展 企業賞 待つん屋',
+            'HACK STAGE｜GROST vol.1 優秀賞 ほしるべ',
         ],
-        protoPediaLabel: 'ProtoPedia 作品一覧',
         sectionDev: '開発体制',
         devText:
             '個人で要件整理・UI設計・実装・デプロイまで一貫対応。必要に応じてAPI/DB連携まで対応可能。',
@@ -86,17 +85,16 @@ const copyByLang = {
             '2026',
             'Geek Expo Vol.6 Corporate Award (WingArc 1st) - GitHub Planet',
             'GeekCamp Vol.19 Grand Prize - reCAPTCHA Game',
+            'GeekCamp 2026 Hackathon Vol.5 Excellence Award - Gijutsu Tsuri',
             'GeekCamp 2026 Hackathon Vol.6 Supporters Award - Ore wo Sabake!',
             'CyberAgent 2-day Hands-on ML Platform Internship - Participant',
             'CSS Winner SOTD WAKATO | Living Planet Portfolio',
             'CSS Winner Star GitHub Planet',
             'Geek Expo Vol.1 Exhibition - recaptchagame',
             'Demo Stage Grand Prize - GitHub Planet',
-            'E Exhibition Corporate Award - Matsunya (Team Lead / Backend)',
-            'HACK STAGE | GROST vol.1 Excellence Award - Hoshirube (Tech Lead / Frontend)',
-            'GitHub Planet - 1,000+ views on ProtoPedia',
+            'E Exhibition Corporate Award - Matsunya',
+            'HACK STAGE | GROST vol.1 Excellence Award - Hoshirube',
         ],
-        protoPediaLabel: 'ProtoPedia Projects',
         sectionDev: 'DEVELOPMENT STYLE',
         devText:
             'I handle projects end-to-end as an individual, from requirement definition and UI design to implementation and deployment. I can also cover API and database integration when needed.',
@@ -204,9 +202,6 @@ export default async function AboutPage({
                                     <li key={item} className={item === '2026' ? 'pt-1 text-cyan-200' : undefined}>{item}</li>
                                 ))}
                             </ul>
-                            <a href="https://protopedia.net/prototyper/0ts" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex text-xs text-cyan-300 underline underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-cyan-300">
-                                {t.protoPediaLabel}
-                            </a>
                         </article>
 
                         <div className="flex flex-col gap-3">
