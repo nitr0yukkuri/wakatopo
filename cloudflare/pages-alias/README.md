@@ -15,6 +15,27 @@ Cloudflare supports `_worker.js` in both Wrangler and dashboard drag-and-drop de
 
 Direct Upload projects are updated by uploading a new deployment; Cloudflare does not allow switching such a project to Git integration later.
 
+## Automated production deployment
+
+GitHub Actions is the single deployment owner for the existing Worker and Pages Direct Upload project:
+
+1. Pull requests to `main` run lint, TypeScript, localized-copy and workflow checks, Playwright end-to-end tests, and the OpenNext Cloudflare build.
+2. A successful push to `main` builds once, uploads this proxy to the existing `wakato-lp` Pages project, then deploys that exact OpenNext artifact to the existing `living-planet` Worker. This keeps the Pages URL on its current Worker while the new version is published.
+3. The deployment records the Git commit SHA in the Worker deployment message and Pages deployment metadata. A smoke test requests Japanese and English About pages from both public hostnames.
+4. Production deploy jobs are serialized and refuse to deploy if their commit is no longer the latest `main`. A failed deployment opens or updates one GitHub issue.
+
+Cloudflare Workers Builds and Pages Git integration must remain disconnected so they cannot deploy a second, competing build. The Pages project is Direct Upload and remains on that mode.
+
+### Required GitHub environment secret
+
+Add `CLOUDFLARE_API_TOKEN` to the repository's `production` environment. Create a scoped Cloudflare token limited to the existing account with only Workers Scripts edit and Cloudflare Pages edit permissions. The account ID is public and is configured in the workflow; never commit the token or expose it in logs.
+
+### Manual rollback
+
+- Worker: in Cloudflare Workers & Pages, open `living-planet` → Deployments, select the last known-good version, and roll back to it.
+- Pages alias: open `wakato-lp` → Deployments, select the last known-good deployment, and roll back.
+- After rollback, request `/about?lang=ja` and `/about?lang=en` on both public hostnames and verify the content. Fix the cause on a new commit to `main`; do not redeploy an old commit through the workflow because the stale-SHA guard intentionally blocks it.
+
 ## is-a.dev
 
 After the `wakato.is-a.dev` registration is approved by is-a.dev, add it as a custom domain to this Pages project and point it to `wakato-lp.pages.dev`. is-a.dev requests must be prepared and submitted by the account owner, following that service's rules; the registry explicitly prohibits AI-generated registration requests.
