@@ -60,10 +60,15 @@ const copyByLang = {
             'DroidKaigi 2026 参加（9/1–3）',
             'iOSDC Japan 2026 参加（9/11–13）',
             'Go Conference 2026 参加',
-            '技育祭2026【秋】東京 アンバサダー参加予定（10/10–11）',
-            'フロントエンドカンファレンス関西2026 参加予定（10/12）',
-            'Vue Fes Japan 2026 参加予定（10/24）',
-            'Kotlin Fest 2026 参加予定（11/14）',
+            '技育祭2026【秋】東京 アンバサダー参加（10/10–11）',
+            'フロントエンドカンファレンス関西2026 参加（10/12）',
+            'Vue Fes Japan 2026 参加（10/24）',
+            'Kotlin Fest 2026 学生スカラシップ参加（11/14）',
+            'CloudNative Days Winter 2026 学生スカラシップ参加・LT登壇（11/18–19）',
+            'KC3 Meet! Vol.06 参加（11/29）',
+            '2027',
+            'PHPカンファレンス関西2026 当日スタッフ参加予定（1/16）',
+            'JANOG59 若者支援プログラム採択・参加予定（1/20–22）',
         ],
     },
     en: {
@@ -115,10 +120,15 @@ const copyByLang = {
             'DroidKaigi 2026 - Attended (Sep 1–3)',
             'iOSDC Japan 2026 - Attended (Sep 11–13)',
             'Go Conference 2026 - Attended',
-            'Geek Festival 2026 [Autumn] Tokyo - Ambassador (Planned, Oct 10–11)',
-            'Frontend Conference Kansai 2026 - Planned (Oct 12)',
-            'Vue Fes Japan 2026 - Planned (Oct 24)',
-            'Kotlin Fest 2026 - Planned (Nov 14)',
+            'Geek Festival 2026 [Autumn] Tokyo - Ambassador (Oct 10–11)',
+            'Frontend Conference Kansai 2026 - Attended (Oct 12)',
+            'Vue Fes Japan 2026 - Attended (Oct 24)',
+            'Kotlin Fest 2026 - Student Scholarship Recipient (Nov 14)',
+            'CloudNative Days Winter 2026 - Student Scholarship Recipient / Lightning Talk Speaker (Nov 18–19)',
+            'KC3 Meet! Vol.06 - Attended (Nov 29)',
+            '2027',
+            'PHP Conference Kansai 2026 - Event Staff (Planned, Jan 16)',
+            'JANOG59 - Youth Support Program Recipient (Planned, Jan 20–22)',
         ],
     },
 } as const;
@@ -214,7 +224,7 @@ export default async function AboutPage({
                                 <h2 className="text-cyan-300 text-xs tracking-widest mb-3">{t.sectionStrengths}</h2>
                                 <ul className="text-gray-300 space-y-2 leading-relaxed text-xs">
                                     {t.activities.map((item) => (
-                                        <li key={item} className={item === '2026' ? 'pt-1 text-cyan-200' : undefined}>{item}</li>
+                                        <li key={item} className={/^\d{4}$/.test(item) ? 'pt-1 text-cyan-200' : undefined}>{item}</li>
                                     ))}
                                 </ul>
                             </article>
