@@ -1,0 +1,247 @@
+name: Cloudflare production
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate and build OpenNext
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: npx tsc --noEmit
+
+      - name: Check localized copy
+        run: npm run test:i18n
+
+      - name: Check workflow safety
+        run: npm run test:workflow
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run end-to-end tests
+        run: npm run test:e2e
+
+      - name: Build for Cloudflare Workers
+        run: npx opennextjs-cloudflare build
+
+      - name: Stage the OpenNext artifact
+        if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/cloudflare-release"
+          cp -R .open-next "$RUNNER_TEMP/cloudflare-release/.open-next"
+
+      - name: Upload OpenNext artifact
+        if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: open-next-${{ github.sha }}
+          path: ${{ runner.temp }}/cloudflare-release/
+          include-hidden-files: true
+          retention-days: 1
+
+  deploy:
+    name: Deploy Worker and Pages alias
+    if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://wakato-lp.pages.dev/
+    concurrency:
+      group: cloudflare-production-deploy
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      deployments: write
+
+    steps:
+      - name: Check out the deployed commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install locked deployment tools
+        run: npm ci
+
+      - name: Download the validated OpenNext artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: open-next-${{ github.sha }}
+          path: .
+
+      - name: Verify the artifact and current main SHA
+        run: |
+          set -euo pipefail
+          test -f .open-next/worker.js
+          test -d .open-next/assets
+          git fetch --quiet --no-tags --depth=1 origin main
+          latest_sha="$(git rev-parse FETCH_HEAD)"
+          if [ "$latest_sha" != "$GITHUB_SHA" ]; then
+            echo "::error::Refusing to deploy stale commit $GITHUB_SHA; main is now $latest_sha."
+            exit 1
+          fi
+
+      - name: Check deployment credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Add CLOUDFLARE_API_TOKEN to the production GitHub environment."
+            exit 1
+          fi
+
+      - name: Deploy the existing Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: '34f16c39b883fe8e21fa3cb45f8ff229'
+          WRANGLER_SEND_METRICS: 'false'
+        run: npx wrangler deploy --config wrangler.jsonc --message "github:$GITHUB_SHA"
+
+      - name: Deploy the Pages proxy and fallback
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: '34f16c39b883fe8e21fa3cb45f8ff229'
+          WRANGLER_SEND_METRICS: 'false'
+        run: >-
+          npx wrangler pages deploy cloudflare/pages-alias
+          --project-name wakato-lp
+          --branch main
+          --commit-hash "$GITHUB_SHA"
+          --commit-message "GitHub Actions $GITHUB_SHA"
+
+      - name: Smoke-test Japanese and English production pages
+        env:
+          PAGES_ORIGIN: https://wakato-lp.pages.dev
+          WORKER_ORIGIN: https://living-planet.nitr0yukkuri.workers.dev
+        run: |
+          node --input-type=module <<'NODE'
+          const localizedChecks = {
+            ja: [
+              '技育CAMP 2026 ハッカソン Vol.5 優秀賞 技術釣り',
+              '技育CAMP 2026 ハッカソン Vol.6 サポーターズ賞「俺を捌け！」',
+              'HACK STAGE｜GROST vol.1 優秀賞 ほしるべ',
+              'Kotlin Fest 2026 学生スカラシップ参加（11/14）',
+              'CloudNative Days Winter 2026 学生スカラシップ参加・LT登壇（11/18–19）',
+              'PHPカンファレンス関西2026 当日スタッフ参加予定（1/16）',
+              'JANOG59 若者支援プログラム採択・参加予定（1/20–22）',
+            ],
+            en: [
+              'GeekCamp 2026 Hackathon Vol.5 Excellence Award - Gijutsu Tsuri',
+              'GeekCamp 2026 Hackathon Vol.6 Supporters Award - Ore wo Sabake!',
+              'HACK STAGE | GROST vol.1 Excellence Award - Hoshirube',
+              'Kotlin Fest 2026 - Student Scholarship Recipient (Nov 14)',
+              'CloudNative Days Winter 2026 - Student Scholarship Recipient / Lightning Talk Speaker (Nov 18–19)',
+              'PHP Conference Kansai 2026 - Event Staff (Planned, Jan 16)',
+              'JANOG59 - Youth Support Program Recipient (Planned, Jan 20–22)',
+            ],
+          };
+
+          for (const [target, origin] of [
+            ['Pages', process.env.PAGES_ORIGIN],
+            ['Worker', process.env.WORKER_ORIGIN],
+          ]) {
+            for (const [lang, markers] of Object.entries(localizedChecks)) {
+              const response = await fetch(`${origin}/about?lang=${lang}`, {
+                cache: 'no-store',
+                headers: { 'Cache-Control': 'no-cache', Accept: 'text/html' },
+                redirect: 'follow',
+              });
+              const html = await response.text();
+
+              if (!response.ok) {
+                throw new Error(`${target} ${lang}: HTTP ${response.status}`);
+              }
+              if (new URL(response.url).origin !== origin) {
+                throw new Error(`${target} ${lang}: unexpected redirect to ${response.url}`);
+              }
+
+              const missing = markers.filter((marker) => !html.includes(marker));
+              if (missing.length > 0) {
+                throw new Error(`${target} ${lang}: missing expected About content: ${missing.join(' | ')}`);
+              }
+
+              console.log(`PASS ${target} ${lang}: HTTP ${response.status}, all expected About content present.`);
+            }
+          }
+          NODE
+
+  notify-deploy-failure:
+    name: Notify about a failed production deployment
+    if: ${{ always() && needs.deploy.result == 'failure' }}
+    needs:
+      - deploy
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the deployment failure issue
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const marker = '<!-- cloudflare-production-deploy-failure -->';
+            const issues = await github.paginate(github.rest.issues.listForRepo, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              per_page: 100,
+            });
+            const existing = issues.find((issue) =>
+              !issue.pull_request && issue.body?.includes(marker),
+            );
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const update = [
+              `Production deployment failed for commit \`${context.sha}\`.`,
+              `Workflow run: ${runUrl}`,
+            ].join('\n');
+
+            if (existing) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body: update,
+              });
+              core.notice(`Updated deployment failure issue #${existing.number}.`);
+              return;
+            }
+
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: 'Cloudflare production deployment failed',
+              body: [marker, update, '', 'Review the workflow logs, resolve the failure, and rerun the main-branch deployment.'].join('\n'),
+            });
