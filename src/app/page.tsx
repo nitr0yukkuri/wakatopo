@@ -311,6 +311,14 @@ export default async function Home({
                     Instagram
                   </a>
                   <a
+                    href="https://discord.gg/ZUzsuH3cuA"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-cyan-400/40 bg-cyan-400/10 px-4 py-2 text-xs font-mono tracking-widest text-cyan-300 hover:bg-cyan-400 hover:text-black transition-colors"
+                  >
+                    Discord Community
+                  </a>
+                  <a
                     href="https://github.com/nitr0yukkuri"
                     target="_blank"
                     rel="noopener noreferrer"
