@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-const routes = ['/', '/about', '/github-planet', '/otenkigurashi', '/coldkeep', '/recaptcha-game', '/denshouo', '/hoshirube'];
+const routes = ['/', '/about', '/github-planet', '/otenkigurashi', '/coldkeep', '/recaptcha-game', '/denshouo'];
+const sitemapPages = [...routes, '/hoshirube'];
 const origin = 'https://wakato.tech';
 
 test.describe('server-rendered SEO without JavaScript', () => {
@@ -51,7 +52,14 @@ test('sitemap, robots, capture routes and a genuine 404', async ({ request }) =>
     const sitemap = await request.get('/sitemap.xml');
     expect(sitemap.status()).toBe(200);
     const xml = await sitemap.text();
-    expect((xml.match(/<loc>/g) || [])).toHaveLength(routes.length * 2);
+    const sitemapUrls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url);
+    expect(sitemapUrls).toHaveLength(sitemapPages.length * 2);
+    for (const path of sitemapPages) {
+        for (const lang of ['ja', 'en']) {
+            const suffix = lang === 'en' ? '?lang=en' : '';
+            expect(sitemapUrls).toContain(`${origin}${path}${suffix}`);
+        }
+    }
     expect(xml).toContain('hreflang="en"');
     expect(xml).not.toMatch(/weather=|season=|\/card|\/ogp/);
     const robots = await request.get('/robots.txt');
