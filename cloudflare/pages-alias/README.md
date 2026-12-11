@@ -20,7 +20,7 @@ Direct Upload projects are updated by uploading a new deployment; Cloudflare doe
 GitHub Actions is the single deployment owner for the existing Worker and Pages Direct Upload project:
 
 1. Pull requests to `main` run lint, TypeScript, localized-copy and workflow checks, Playwright end-to-end tests, and the OpenNext Cloudflare build.
-2. A successful push to `main` builds once, deploys that exact OpenNext artifact to the existing `living-planet` Worker, then uploads this directory to the existing `wakato-lp` Pages project.
+2. A successful push to `main` builds once, uploads this proxy to the existing `wakato-lp` Pages project, then deploys that exact OpenNext artifact to the existing `living-planet` Worker. This keeps the Pages URL on its current Worker while the new version is published.
 3. The deployment records the Git commit SHA in the Worker deployment message and Pages deployment metadata. A smoke test requests Japanese and English About pages from both public hostnames.
 4. Production deploy jobs are serialized and refuse to deploy if their commit is no longer the latest `main`. A failed deployment opens or updates one GitHub issue.
 
