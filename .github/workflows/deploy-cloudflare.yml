@@ -124,13 +124,6 @@ jobs:
             exit 1
           fi
 
-      - name: Deploy the existing Worker
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: '34f16c39b883fe8e21fa3cb45f8ff229'
-          WRANGLER_SEND_METRICS: 'false'
-        run: npx wrangler deploy --config wrangler.jsonc --message "github:$GITHUB_SHA"
-
       - name: Deploy the Pages proxy and fallback
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -142,6 +135,13 @@ jobs:
           --branch main
           --commit-hash "$GITHUB_SHA"
           --commit-message "GitHub Actions $GITHUB_SHA"
+
+      - name: Deploy the existing Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: '34f16c39b883fe8e21fa3cb45f8ff229'
+          WRANGLER_SEND_METRICS: 'false'
+        run: npx wrangler deploy --config wrangler.jsonc --message "github:$GITHUB_SHA"
 
       - name: Smoke-test Japanese and English production pages
         env:
