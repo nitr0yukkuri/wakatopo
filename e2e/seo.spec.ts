@@ -34,6 +34,15 @@ test.describe('server-rendered SEO without JavaScript', () => {
             if (path === '/coldkeep') await expect(page.locator('[data-readable-without-js]').first()).toHaveCSS('opacity', '1');
             for (const image of await page.locator('img').all()) expect(await image.getAttribute('alt')).not.toBeNull();
             if (path === '/') for (const work of routes.slice(2)) await expect(page.locator(`a[href="${work}${lang === 'en' ? '?lang=en' : ''}"]`).first()).toHaveAttribute('href');
+            if (path === '/' || path === '/about') {
+                const community = page.getByRole('link', { name: 'Discord Community', exact: true });
+                await expect(community).toHaveCount(1);
+                await expect(community).toHaveAttribute('href', 'https://discord.gg/ZUzsuH3cuA');
+                await expect(community).toHaveAttribute('target', '_blank');
+                await expect(community).toHaveAttribute('rel', 'noopener noreferrer');
+                const instagram = page.getByRole('link', { name: 'Instagram', exact: true });
+                await expect(community).toHaveAttribute('class', (await instagram.getAttribute('class'))!);
+            }
             if (path !== '/') {
                 await expect(page.getByRole('navigation', { name: 'Language', exact: true }).getByRole('link', { name: 'English' })).toHaveAttribute('href', `${path}?lang=en`);
             }
