@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "sourceRevision": "6f51c2132f5e1dbb43e728836a7658c04950dd38",
-  "weather": "Rain",
-  "visualWeather": "Rain",
+  "sourceRevision": "9f68a84dd99f88d577d7c393cfac1b9683786de3",
+  "weather": "Clouds",
+  "visualWeather": "Clouds",
   "season": "winter",
   "seasonEvent": "none"
 }
