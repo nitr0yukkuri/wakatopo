@@ -23,7 +23,7 @@ test('the work list enters the longer 2D sky and the original reading atlas is v
     await expect(page.locator('[data-reading-path]')).toBeVisible();
     await expect(page.getByRole('button',{name:'読んだあとの星座を見る'})).toHaveCount(0);
     await expect(page.locator('#story details')).toHaveCount(0);
-    await expect(page.getByText('Tech Lead（技育CAMP版）')).toBeVisible();
+    await expect(page.getByText('Tech Lead',{exact:true})).toBeVisible();
     await expect(atlas.getByRole('button',{name:/哲学/})).toHaveCSS('opacity','1');
     await atlas.getByRole('button',{name:/哲学/}).click();
     await expect(atlas.getByRole('button',{name:/哲学/})).toHaveAttribute('aria-pressed','true');
@@ -47,7 +47,7 @@ test('English mobile menu supports reduced motion and keeps the star map within 
     await expect(page.locator('main[lang="en"]')).toBeVisible();
     await expect(page.locator('[data-hoshi-sky="page"]')).toHaveAttribute('data-season','winter');
     await expect(page.locator('html')).not.toHaveAttribute('data-seen-hoshi-passage','yes');
-    await expect(page.getByText('Tech Lead (Giiku CAMP edition)')).toBeVisible();
+    await expect(page.getByText('Tech Lead',{exact:true})).toBeVisible();
     await page.locator('[data-original-atlas]').scrollIntoViewIfNeeded();
     await expect(page.locator('[data-original-atlas]').getByRole('button',{name:/Philosophy/})).toHaveCSS('opacity','1');
     await page.locator('[data-original-atlas]').getByRole('button',{name:/Philosophy/}).click();
@@ -140,4 +140,38 @@ test('the 2D entrance stays visible until a slow destination is ready', async ({
     } finally {
         release();
     }
+});
+
+
+test('the original title glimmers one letter at a time while preserving its accessible name', async ({ page }) => {
+    await page.goto('/hoshirube?lang=ja', { waitUntil: 'domcontentloaded' });
+    const title = page.getByRole('heading', { level:1, name:'ほしるべ' });
+    await expect(title).toBeVisible();
+    const letters = title.locator('span[aria-hidden="true"]');
+    await expect(letters).toHaveCount(4);
+    const effects = await letters.evaluateAll(nodes => nodes.map(node => {
+        const style = getComputedStyle(node);
+        return { text:node.textContent, duration:style.animationDuration, delay:style.animationDelay, animation:style.animationName, gradient:style.backgroundImage };
+    }));
+    expect(effects.map(effect => effect.text).join('')).toBe('ほしるべ');
+    expect(effects.map(effect => effect.delay)).toEqual(['0.35s','0.7s','1.05s','1.4s']);
+    expect(effects.every(effect => effect.duration === '4.8s' && effect.animation !== 'none' && effect.gradient.includes('linear-gradient'))).toBe(true);
+    await page.emulateMedia({ reducedMotion:'reduce' });
+    await expect(letters.first()).toHaveCSS('animation-name','none');
+    await expect(title).toBeVisible();
+});
+
+test('English title and original paragraph style fit the small viewport', async ({ page }) => {
+    await page.setViewportSize({width:320,height:740});
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.goto('/hoshirube?lang=en', { waitUntil:'domcontentloaded' });
+    const title = page.getByRole('heading', { level:1, name:'Hoshirube' });
+    await expect(title).toBeVisible();
+    await expect(title.locator('span[aria-hidden="true"]')).toHaveCount(9);
+    const rect = await title.boundingBox();
+    expect(rect!.x).toBeGreaterThanOrEqual(0);
+    expect(rect!.x + rect!.width).toBeLessThanOrEqual(320);
+    await expect(page.getByRole('heading',{name:'Your reading, written in the stars.'})).toBeVisible();
+    await expect(page.getByText('Tech Lead',{exact:true})).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

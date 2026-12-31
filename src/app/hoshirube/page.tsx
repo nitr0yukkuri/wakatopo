@@ -15,13 +15,13 @@ const copy = {
         name: 'ほしるべ', back: 'ポートフォリオへ', tagline: <>本を通して、<br />まだ知らない「好き」に出会おう。</>,
         open: 'ほしるべを開く', details: '作品について', title: '読書の軌跡を、星空に。',
         about: '気になる星から、本に出会う。読書の足あとが星を結び、自分だけの星座になる。',
-        role: 'Tech Lead（技育CAMP版）', source: 'GitHubでソースコードを見る',
+        source: 'GitHubでソースコードを見る',
     },
     en: {
         name: 'Hoshirube', back: 'Portfolio', tagline: <>Discover your next interest,<br />one book at a time.</>,
         open: 'Open Hoshirube', details: 'About the project', title: 'Your reading, written in the stars.',
         about: 'Follow a star to discover a book. Your reading trail connects the stars, forming a constellation of your own.',
-        role: 'Tech Lead (Giiku CAMP edition)', source: 'View source on GitHub',
+        source: 'View source on GitHub',
     },
 } as const;
 export default async function HoshirubePage({ searchParams }: SeoPageProps) {
@@ -33,10 +33,15 @@ export default async function HoshirubePage({ searchParams }: SeoPageProps) {
         <main lang={lang} className={styles.page}>
             <section className={styles.hero} aria-labelledby="hoshirube-title">
                 <Link href={localizedPath('/',lang)} className={styles.back}><span aria-hidden="true">←</span> {t.back}</Link>
-                <div className={styles.horizon} aria-hidden="true"><div className={styles.earth} /></div>
+                <div className={styles.horizon} aria-hidden="true"><div className={styles.earth} data-hoshi-horizon /></div>
                 <div className={styles.identity}>
                     <Image src="/hoshirube/book-comet.webp" width={160} height={119} alt="" preload unoptimized className={styles.logo} />
-                    <h1 id="hoshirube-title" className={styles.title}>{t.name}</h1>
+                    <h1 id="hoshirube-title" className={styles.title} aria-label={t.name}>
+                        {Array.from(t.name).map((letter, index) => (
+                            <span key={index} className={styles.letter} aria-hidden="true"
+                                style={{ animationDelay: `${(index + 1) * 350}ms` }}>{letter}</span>
+                        ))}
+                    </h1>
                     <p className={styles.tagline}>{t.tagline}</p>
                     <a className={styles.open} href="https://hoshirube.vercel.app/" target="_blank" rel="noreferrer">{t.open} <span aria-hidden="true">↗</span></a>
                 </div>
@@ -63,7 +68,7 @@ export default async function HoshirubePage({ searchParams }: SeoPageProps) {
                     </dl>
                     <dl className={`${styles.creditList} ${styles.roleCredit}`}>
                         <dt>ROLE</dt>
-                        <dd>{t.role}</dd>
+                        <dd>Tech Lead</dd>
                     </dl>
                     <a className={styles.github} aria-label={t.source}
                         href="https://github.com/nitr0yukkuri/HACKSTAGE_GROST" target="_blank" rel="noreferrer">
@@ -72,6 +77,6 @@ export default async function HoshirubePage({ searchParams }: SeoPageProps) {
                 </div>
             </section>
         </main>
-        <ProjectLinks page="hoshirube" lang={lang} />
+        <ProjectLinks page="hoshirube" lang={lang} showRelatedWorks={false} />
     </>;
 }
