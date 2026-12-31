@@ -23,7 +23,7 @@ test('the work list enters the longer 2D sky and the original reading atlas is v
     await expect(page.locator('[data-reading-path]')).toBeVisible();
     await expect(page.getByRole('button',{name:'読んだあとの星座を見る'})).toHaveCount(0);
     await expect(page.locator('#story details')).toHaveCount(0);
-    await expect(page.getByText('技育CAMP版ではテックリードを担当。')).toBeVisible();
+    await expect(page.getByText('Tech Lead',{exact:true})).toBeVisible();
     await expect(atlas.getByRole('button',{name:/哲学/})).toHaveCSS('opacity','1');
     await atlas.getByRole('button',{name:/哲学/}).click();
     await expect(atlas.getByRole('button',{name:/哲学/})).toHaveAttribute('aria-pressed','true');
@@ -47,7 +47,7 @@ test('English mobile menu supports reduced motion and keeps the star map within 
     await expect(page.locator('main[lang="en"]')).toBeVisible();
     await expect(page.locator('[data-hoshi-sky="page"]')).toHaveAttribute('data-season','winter');
     await expect(page.locator('html')).not.toHaveAttribute('data-seen-hoshi-passage','yes');
-    await expect(page.getByText('I led the technical work on the Giiku CAMP edition.')).toBeVisible();
+    await expect(page.getByText('Tech Lead',{exact:true})).toBeVisible();
     await page.locator('[data-original-atlas]').scrollIntoViewIfNeeded();
     await expect(page.locator('[data-original-atlas]').getByRole('button',{name:/Philosophy/})).toHaveCSS('opacity','1');
     await page.locator('[data-original-atlas]').getByRole('button',{name:/Philosophy/}).click();
@@ -171,7 +171,7 @@ test('English title and original paragraph style fit the small viewport', async 
     const rect = await title.boundingBox();
     expect(rect!.x).toBeGreaterThanOrEqual(0);
     expect(rect!.x + rect!.width).toBeLessThanOrEqual(320);
-    await expect(page.getByRole('heading',{name:'A constellation shaped by your reading.'})).toBeVisible();
-    await expect(page.getByText('I led the technical work on the Giiku CAMP edition.')).toBeVisible();
+    await expect(page.getByRole('heading',{name:'Your reading, written in the stars.'})).toBeVisible();
+    await expect(page.getByText('Tech Lead',{exact:true})).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
