@@ -499,6 +499,7 @@ void main() {
 `;
 
 const bubbleFragmentShader = `
+uniform float uPixelRatio;
 varying float vAlpha;
 varying float vPointSize;
 
@@ -510,12 +511,12 @@ void main() {
     // A soft, uneven shell rather than a constant-width outline. Keep the
     // water visible through the middle; only the lit shoulder catches light.
     float aa = max(0.65 / vPointSize, 0.012);
-    float shell = smoothstep(0.26 - aa, 0.40, r)
-                * (1.0 - smoothstep(0.40, 0.49 + aa, r));
-    float light = smoothstep(-0.28, 0.40, dot(uv, vec2(-0.65, -0.76)));
+    float shoulder = clamp(1.05 * uPixelRatio / vPointSize, 0.028, 0.095);
+    float shell = 1.0 - smoothstep(0.0, shoulder + aa, abs(r - 0.435));
+    float light = smoothstep(-0.16, 0.40, dot(uv, vec2(-0.65, -0.76)));
     float body = 1.0 - smoothstep(0.05, 0.46, r);
-    float glint = 1.0 - smoothstep(0.02, 0.115 + aa, length(uv - vec2(-0.23, -0.27)));
-    float alpha = (shell * (0.09 + 0.17 * light) + body * 0.045 + glint * 0.11) * vAlpha;
+    float glint = 1.0 - smoothstep(0.015, 0.085 + aa, length(uv - vec2(-0.26, -0.29)));
+    float alpha = (shell * (0.055 + 0.24 * light) + body * 0.035 + glint * 0.14) * vAlpha;
 
     vec3 col = mix(vec3(0.70, 0.94, 0.98), vec3(0.94, 1.0, 1.0), light);
     gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.30));
