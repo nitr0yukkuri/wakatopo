@@ -12,7 +12,8 @@ export type TransitionType =
   | 'heavy-cloud'
   | 'wave'
   | 'moonrise'
-  | 'captcha-lock';
+  | 'captcha-lock'
+  | 'hoshirube-sky';
 
 export type AudioStateSnapshot = {
   pathname: string;

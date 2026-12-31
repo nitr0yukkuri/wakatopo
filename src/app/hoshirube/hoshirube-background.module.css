@@ -5,8 +5,8 @@
     overflow: hidden;
     pointer-events: none;
     background:
-        radial-gradient(ellipse at 82% 22%, rgba(40, 70, 165, .45), transparent 52%),
-        radial-gradient(ellipse at 12% 72%, rgba(30, 60, 140, .35), transparent 50%),
+        radial-gradient(ellipse at 82% 22%, rgb(var(--weather-glow, 40 70 165) / .45), transparent 52%),
+        radial-gradient(ellipse at 12% 72%, rgb(var(--season-glow, 30 60 140) / .35), transparent 50%),
         #050a1a;
 }
 
@@ -27,7 +27,7 @@
     50% { opacity: .25; }
 }
 
-.meteor {
+.meteor, .passageMeteor {
     position: absolute;
     top: 15%;
     right: 20%;
@@ -41,7 +41,7 @@
     animation: meteor 7s 1.5s infinite linear;
 }
 
-.meteor::before {
+.meteor::before, .passageMeteor::before {
     position: absolute;
     top: 50%;
     left: 0;
@@ -65,3 +65,23 @@
     .star,
     .meteor { animation: none; }
 }
+
+/* Do not tint the UI or change the midnight base. Only two distant glows respond. */
+.sky[data-weather="Rain"] { --weather-glow: 42 66 134; }
+.sky[data-weather="Clouds"] { --weather-glow: 52 66 131; }
+.sky[data-weather="Snow"] { --weather-glow: 55 85 157; }
+.sky[data-weather="Thunder"] { --weather-glow: 64 58 143; }
+.sky[data-weather="Night"] { --weather-glow: 34 54 134; }
+.sky[data-weather="Morning"] { --weather-glow: 59 74 157; }
+.sky[data-season="spring"] { --season-glow: 69 54 137; }
+.sky[data-season="summer"] { --season-glow: 23 74 133; }
+.sky[data-season="autumn"] { --season-glow: 65 52 117; }
+.sky[data-season="winter"] { --season-glow: 38 71 151; }
+/* A single arrival cue; no status text or spinner. */
+.passageMeteor { top:30%; right:30%; animation:arrival .8s cubic-bezier(.15,.68,.28,1) both; }
+@keyframes arrival {
+  0% { opacity:0; transform:translate(64px,-38px) rotate(-36deg) scaleX(.3); }
+  38% { opacity:.95; }
+  100% { opacity:0; transform:translate(-72px,61px) rotate(-36deg) scaleX(.72); }
+}
+@media(prefers-reduced-motion:reduce) { .passageMeteor { animation:none; } }

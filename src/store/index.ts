@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { TransitionType } from '../lib/soundProfile';
 import { normalizeWorldState, type WorldState } from '../lib/worldState';
 
 export type { SeasonEventType, SeasonType, WeatherType } from '../lib/worldStateTypes';
@@ -12,7 +13,7 @@ interface AppState {
     seasonEventResolution: 'auto' | 'manual';
     githubActivityLevel: number;
     activeWorkId: string | null;
-    transitionType: 'none' | 'warp' | 'cloud' | 'freeze' | 'rain' | 'snow' | 'sunburst' | 'flash' | 'heavy-cloud' | 'wave' | 'moonrise' | 'captcha-lock';
+    transitionType: TransitionType;
     setWeather: (weather: WeatherType) => void;
     setSeason: (season: SeasonType) => void;
     setSeasonEvent: (seasonEvent: SeasonEventType) => void;
@@ -20,7 +21,7 @@ interface AppState {
     initializeWorldState: (state: Partial<WorldState>) => void;
     setActivity: (level: number) => void;
     setActiveWork: (id: string | null) => void;
-    setTransitionType: (type: 'none' | 'warp' | 'cloud' | 'freeze' | 'rain' | 'snow' | 'sunburst' | 'flash' | 'heavy-cloud' | 'wave' | 'moonrise' | 'captcha-lock') => void;
+    setTransitionType: (type: TransitionType) => void;
 }
 
 
