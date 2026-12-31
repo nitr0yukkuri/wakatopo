@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('the refined first view keeps a clear original mark, title, invitation and quiet external link', async ({ page }) => {
     await page.setViewportSize({ width:1280, height:800 });
-    await page.goto('/hoshirube?lang=ja&weather=Rain&season=winter&seasonEvent=none');
+    await page.goto('/hoshirube?lang=ja&weather=Rain&season=winter&seasonEvent=none', { waitUntil:'domcontentloaded' });
     const title = page.getByRole('heading', { name:'ほしるべ', level:1 });
     const hero = page.locator('main > section').first();
     const logo = hero.locator('img[src="/hoshirube/book-comet.webp"]');
@@ -42,7 +42,7 @@ test('the refined first view keeps a clear original mark, title, invitation and 
 test('the reduced-motion English hero and link remain readable on narrow and short viewports', async ({ page }) => {
     await page.emulateMedia({ reducedMotion:'reduce' });
     await page.setViewportSize({ width:320,height:740 });
-    await page.goto('/hoshirube?lang=en');
+    await page.goto('/hoshirube?lang=en', { waitUntil:'domcontentloaded' });
     const hero = page.locator('main > section').first();
     const title = page.getByRole('heading',{name:'Hoshirube',level:1});
     const open = page.getByRole('link',{name:/Open Hoshirube/});
