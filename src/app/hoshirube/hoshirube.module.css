@@ -1,22 +1,57 @@
-.page { position:relative; z-index:1; color:#e7edf8; font-family:var(--font-base),system-ui,sans-serif; }
+.page { position:relative; z-index:1; color:#e7edf8; font-family:system-ui,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif; }
 .hero { position:relative; min-height:100svh; display:grid; place-items:center; isolation:isolate; overflow:hidden; padding:5rem 1.25rem; }
 .horizon { position:absolute; z-index:-1; inset:0; pointer-events:none; mask-image:linear-gradient(to bottom,#000 0 90%,rgba(0,0,0,.65) 95%,transparent 100%); }
 .earth { position:absolute; bottom:-58%; left:-30%; width:160%; height:70%; border-radius:50%; background:radial-gradient(ellipse at 50% 0,#10224f,#050a1a 70%); box-shadow:0 -2px 6px #7db0ff,0 -10px 50px rgb(70 130 255 / 55%); }
 .identity { display:flex; flex-direction:column; align-items:center; text-align:center; }
 .logo { width:clamp(112px,11vw,152px); height:auto; }
-.title { margin:1.8rem 0 0; padding-left:.16em; font-size:clamp(2.65rem,4.2vw,3.9rem); line-height:1.35; font-weight:450; letter-spacing:.16em; background:linear-gradient(115deg,#a9cef0 0%,#f2f5ff 52%,#ead7a6 92%); background-clip:text; color:transparent; filter:drop-shadow(0 0 10px rgb(172 214 255 / 28%)); }
-.tagline { margin:1.45rem 0 0; color:#ced9ec; font-size:clamp(.92rem,1.2vw,1.05rem); line-height:1.75; }
+/* Original Hoshirube title typography and per-letter shimmer:
+   HACKSTAGE_GROST globals.css, 8a640b9 / 7877b4b. Keep the portfolio hero
+   layout; scope the system font, gradient and animation to this work alone. */
+.title {
+    display:inline-flex; align-items:baseline; cursor:default;
+    margin:1.8rem 0 0; padding-left:.34em;
+    font-size:clamp(2rem,4.6vw,2.875rem); line-height:1.35;
+    font-weight:300; letter-spacing:.34em; color:#d9edff;
+}
+.page[lang="en"] .title { letter-spacing:.12em; padding-left:.12em; font-size:clamp(1.9rem,4.2vw,2.875rem); }
+.letter {
+    display:inline-block; color:#d9edff;
+    transform-origin:center bottom;
+    animation:letterTwinkle 4.8s ease-in-out infinite both;
+    transition:transform .32s ease-in-out, opacity .32s ease-in-out, filter .32s ease-in-out;
+}
+@supports ((background-clip:text) or (-webkit-background-clip:text)) {
+    .letter {
+        background:linear-gradient(120deg,#a9d9ff 0%,#eff9ff 45%,#f5d991 75%,#a9d9ff 100%);
+        background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    }
+}
+@keyframes letterTwinkle {
+    0%,100% { transform:translateY(0); opacity:.82; filter:drop-shadow(0 0 3px rgb(139 205 255 / 30%)); }
+    12% { transform:translateY(-5px); opacity:1; filter:drop-shadow(0 0 12px rgb(156 218 255 / 90%)) drop-shadow(0 0 18px rgb(245 217 145 / 50%)); }
+    24% { transform:translateY(0); opacity:.9; filter:drop-shadow(0 0 6px rgb(139 205 255 / 40%)); }
+}
+@media (hover:hover) and (pointer:fine) {
+    .title:has(.letter:hover) .letter:not(:hover) { animation-play-state:paused; }
+    .letter:hover { animation:none; transform:translateY(-2px) scale(1.06); opacity:1; filter:drop-shadow(0 0 12px #9cdaff) drop-shadow(0 0 20px rgb(245 217 145 / 75%)); }
+}
+.tagline { margin:1.45rem 0 0; color:#dbe6ff; font-size:clamp(.94rem,1.25vw,1rem); line-height:1.8; letter-spacing:.015em; }
 .open { margin-top:1.3rem; min-height:3.25rem; display:inline-flex; align-items:center; gap:1.2rem; border-radius:999px; padding:.7rem 1.8rem; font-weight:600; color:#f1f5ff; border:1px solid #637eae; background:linear-gradient(115deg,#142447,#284879); box-shadow:0 0 1.6rem #adcaff18; }
 .open:hover { border-color:#b4c9ed; }
 .back,.down { position:absolute; color:#becada; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; min-height:44px; }
 .back { top:clamp(1rem,3vw,2.5rem); left:clamp(1rem,3vw,2.5rem); gap:.65rem; border:1px solid #a7b9d33d; padding:.42rem .95rem; background:rgb(5 10 26 / 58%); font-size:.8rem; }
 .down { bottom:1rem; left:50%; width:44px; transform:translateX(-50%); font-size:1.2rem; }
 .story { width:min(100% - 3rem,1060px); margin:auto; display:grid; grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); gap:clamp(2rem,6vw,5rem); align-items:center; padding:clamp(4.5rem,10vw,9rem) 0; scroll-margin-top:1rem; }
-.copy h2 { font-size:clamp(1.65rem,2.8vw,2.5rem); line-height:1.5; letter-spacing:.02em; font-weight:500; text-wrap:balance; }
-.copy p { margin-top:1rem; line-height:1.9; font-size:1rem; color:#bdcbe1; }
+.copy h2 { font-size:clamp(1.625rem,2.8vw,2.375rem); line-height:1.5; letter-spacing:.04em; font-weight:650; color:#f3f7ff; text-wrap:balance; }
+.copy p { margin-top:1rem; line-height:2; font-size:1rem; color:#c7d5f2; }
 .notes { margin-top:1.2rem; font-size:.88rem; }
-.notes p { margin:.3rem 0; font-size:.9rem; }
-.notes a { display:inline-block; margin-top:.65rem; text-decoration:underline; text-underline-offset:.3em; }
+.notes p { margin:.3rem 0; font-size:.9rem; line-height:1.8; color:#aebfe3; }
+.notes a { display:inline-block; margin-top:.65rem; color:#dbe6ff; font-size:.88rem; font-weight:600; text-decoration:underline; text-underline-offset:.3em; }
 .page a:focus-visible { outline:2px solid #e8ca8a; outline-offset:4px; }
 @media(max-width:740px) { .story { grid-template-columns:1fr; gap:2rem; } .title { margin-top:1.2rem; } }
-@media(forced-colors:active) { .title { color:CanvasText; } }
+@media(prefers-reduced-motion:reduce) {
+    .letter,.letter:hover { animation:none; transition:none; transform:none; opacity:1; }
+}
+@media(forced-colors:active) {
+    .title,.letter,.letter:hover { color:CanvasText; background:none; -webkit-text-fill-color:CanvasText; animation:none; transition:none; transform:none; opacity:1; filter:none; }
+}
