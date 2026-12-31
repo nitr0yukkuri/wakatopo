@@ -1,6 +1,9 @@
 // Keep the intentional animation separate from network/route loading.
 // The module is used only by the client-side Work 06 entrance.
-export const HOSHIRUBE_ENTRANCE_MS = 2400;
+// Stars gather first, the meteor crosses second, and the completed sky
+// rests for ~1.15s before the destination begins its separate dissolve.
+// This deadline never postpones the actual navigation request.
+export const HOSHIRUBE_ENTRANCE_MS = 4800;
 let revealAfter = 0;
 
 export function beginHoshirubeEntrance() {

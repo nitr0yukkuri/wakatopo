@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
+import { useIsPresent } from 'framer-motion';
+import { usePathname } from 'next/navigation';
 import { GENRES, CONNECTIONS, starTiersFor } from './original-atlas-data';
 import { hoshirubePassageMounted, hoshirubeRevealDelay } from './entranceTiming';
 import { useWorldState } from '@/components/WorldStateProvider';
@@ -51,7 +53,7 @@ function ArrivalConstellation() {
                 <stop offset="1" stopColor="#9cc4ff" stopOpacity="0" />
             </radialGradient>
         </defs>
-        <g className={styles.arrivalLines}>
+        <g className={styles.arrivalLines} data-hoshi-arrival-lines>
             {CONNECTIONS.map(([a,b]) => {
                 const p=byId.get(a)!, q=byId.get(b)!;
                 const tier = Math.min(arrivalTiers[a], arrivalTiers[b]);
@@ -77,6 +79,20 @@ function ArrivalConstellation() {
 
 export default function HoshirubeBackground({ passage = false }: { passage?: boolean }) {
     const { weather, season } = useWorldState();
+    const isPresent = useIsPresent();
+    const pathname = usePathname();
+    const hasReachedDestination = useRef(false);
+    useEffect(() => {
+        if (!passage || !isPresent || useStore.getState().transitionType !== 'hoshirube-sky') return;
+        if (pathname === '/hoshirube') {
+            hasReachedDestination.current = true;
+        } else if (hasReachedDestination.current) {
+            // A back/forward navigation after the destination appeared must
+            // not leave the sky covering the now-visible source. An arrival
+            // that has not yet resolved still uses the existing watchdog.
+            useStore.getState().setTransitionType('none');
+        }
+    }, [passage, isPresent, pathname]);
     useEffect(() => {
         if (useStore.getState().transitionType !== 'hoshirube-sky') return;
         if (passage) {
@@ -100,15 +116,17 @@ export default function HoshirubeBackground({ passage = false }: { passage?: boo
     }, [passage]);
     return (
         <div className={styles.sky} data-hoshi-sky={passage ? 'passage' : 'page'}
-            data-weather={weather} data-season={season} aria-hidden="true">
+            data-weather={weather} data-season={season}
+            data-hoshi-exiting={passage && !isPresent ? true : undefined} aria-hidden="true">
             <div className={styles.stars}>
                 {stars.map((s, i) => <span key={i} className={styles.star} style={{
                     left: s.left + '%', top: s.top + '%', width: s.size, height: s.size,
                     opacity: s.opacity, animationDelay: '-' + s.delay + 's',
                 }} />)}
             </div>
-            {passage && <ArrivalConstellation />}
-            <span className={passage ? styles.passageMeteor : styles.meteor} />
+            {passage && <div className={styles.arrivalLayer} data-hoshi-arrival-layer><ArrivalConstellation /></div>}
+            <span className={passage ? styles.passageMeteor : styles.meteor}
+                data-hoshi-arrival-meteor={passage ? true : undefined} />
         </div>
     );
 }
