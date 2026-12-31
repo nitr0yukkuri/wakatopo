@@ -38,7 +38,12 @@ export default async function HoshirubePage({ searchParams }: SeoPageProps) {
                 <div className={styles.horizon} aria-hidden="true"><div className={styles.earth} /></div>
                 <div className={styles.identity}>
                     <Image src="/hoshirube/book-comet.webp" width={160} height={119} alt="" preload unoptimized className={styles.logo} />
-                    <h1 id="hoshirube-title" className={styles.title}>{t.name}</h1>
+                    <h1 id="hoshirube-title" className={styles.title} aria-label={t.name}>
+                        {Array.from(t.name).map((letter, index) => (
+                            <span key={index} className={styles.letter} aria-hidden="true"
+                                style={{ animationDelay: `${(index + 1) * 350}ms` }}>{letter}</span>
+                        ))}
+                    </h1>
                     <p className={styles.tagline}>{t.tagline}</p>
                     <a className={styles.open} href="https://hoshirube.vercel.app/" target="_blank" rel="noreferrer">{t.open} <span aria-hidden="true">↗</span></a>
                 </div>

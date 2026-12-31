@@ -141,3 +141,37 @@ test('the 2D entrance stays visible until a slow destination is ready', async ({
         release();
     }
 });
+
+
+test('the original title glimmers one letter at a time while preserving its accessible name', async ({ page }) => {
+    await page.goto('/hoshirube?lang=ja', { waitUntil: 'domcontentloaded' });
+    const title = page.getByRole('heading', { level:1, name:'ほしるべ' });
+    await expect(title).toBeVisible();
+    const letters = title.locator('span[aria-hidden="true"]');
+    await expect(letters).toHaveCount(4);
+    const effects = await letters.evaluateAll(nodes => nodes.map(node => {
+        const style = getComputedStyle(node);
+        return { text:node.textContent, duration:style.animationDuration, delay:style.animationDelay, animation:style.animationName, gradient:style.backgroundImage };
+    }));
+    expect(effects.map(effect => effect.text).join('')).toBe('ほしるべ');
+    expect(effects.map(effect => effect.delay)).toEqual(['0.35s','0.7s','1.05s','1.4s']);
+    expect(effects.every(effect => effect.duration === '4.8s' && effect.animation !== 'none' && effect.gradient.includes('linear-gradient'))).toBe(true);
+    await page.emulateMedia({ reducedMotion:'reduce' });
+    await expect(letters.first()).toHaveCSS('animation-name','none');
+    await expect(title).toBeVisible();
+});
+
+test('English title and original paragraph style fit the small viewport', async ({ page }) => {
+    await page.setViewportSize({width:320,height:740});
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.goto('/hoshirube?lang=en', { waitUntil:'domcontentloaded' });
+    const title = page.getByRole('heading', { level:1, name:'Hoshirube' });
+    await expect(title).toBeVisible();
+    await expect(title.locator('span[aria-hidden="true"]')).toHaveCount(9);
+    const rect = await title.boundingBox();
+    expect(rect!.x).toBeGreaterThanOrEqual(0);
+    expect(rect!.x + rect!.width).toBeLessThanOrEqual(320);
+    await expect(page.getByRole('heading',{name:'A constellation shaped by your reading.'})).toBeVisible();
+    await expect(page.getByText('I led the technical work on the Giiku CAMP edition.')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
