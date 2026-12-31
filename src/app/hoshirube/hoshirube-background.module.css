@@ -101,7 +101,7 @@
 
 /* A passage through the original sky, not a progress indicator:
    0–.75 s cover the source, .25–1.65 s stars appear, .7–2.2 s lines settle,
-   2.15–4.15 s one meteor drifts across the right sky, then a .65 s pause.
+   2.9–3.65 s one meteor streaks across the right sky, then a 1.15 s pause.
    The same positions and twinkle period continue in the destination. */
 .sky[data-hoshi-sky="passage"] .star { animation-duration:4s; filter:drop-shadow(0 0 4px #a7c9ff8c); }
 .arrivalLayer { position:absolute; inset:0; opacity:1; transition:opacity .50s ease-in-out; }
@@ -121,22 +121,28 @@
 
 /* Keep the luminous head in frame on small screens. The trajectory is
    proportional to the viewport, aligned with the same original -38° tail.
-   A linear glide with a soft light envelope reads as a meteor, not a jump. */
+   A quick linear streak with a short, soft light envelope feels like a
+   shooting star; the surrounding constellation is deliberately unhurried. */
 .passageMeteor {
     top:15%; right:12%; width:clamp(116px,24vw,200px);
     --travel-x:clamp(100px,20vw,240px);
     --travel-y:calc(var(--travel-x) * .78);
-    animation:arrival 2s linear 2.15s both;
+    filter:drop-shadow(0 0 2px rgba(220,235,255,.8)) drop-shadow(0 0 7px rgba(120,170,255,.35));
+    animation:arrival .75s linear 2.9s both;
+}
+.passageMeteor::before {
+    box-shadow:0 0 3px 1px rgba(255,255,255,.9),0 0 8px 3px rgba(198,223,255,.67),0 0 14px 5px rgba(128,174,255,.4);
 }
 @keyframes arrival {
     0% {
         opacity:0;
         transform:translate3d(calc(var(--travel-x) * .42),calc(var(--travel-y) * -.42),0) rotate(-38deg);
     }
-    10% { opacity:.18; }
-    25% { opacity:.84; }
-    38%,66% { opacity:1; }
-    84% { opacity:.52; }
+    10% { opacity:.36; }
+    24% { opacity:.90; }
+    34%,50% { opacity:1; }
+    70% { opacity:.65; }
+    84% { opacity:.30; }
     100% {
         opacity:0;
         transform:translate3d(calc(var(--travel-x) * -.58),calc(var(--travel-y) * .58),0) rotate(-38deg);

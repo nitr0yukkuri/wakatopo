@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('mobile entrance gently forms the constellation, then a visible meteor glides down-left', async ({ page }) => {
+test('mobile entrance gently forms the constellation, then a fleeting meteor streaks down-left', async ({ page }) => {
     await page.setViewportSize({ width:390, height:844 });
     // Warm the actual dynamic page first so the race this test covers
     // (arrival while the source is still dissolving) is reproducible.
@@ -40,11 +40,12 @@ test('mobile entrance gently forms the constellation, then a visible meteor glid
     });
     expect(timing.starsEnd).toBeGreaterThanOrEqual(1500);
     expect(timing.linesEnd).toBeGreaterThan(timing.starsEnd);
-    expect(timing.meteorStart).toBeGreaterThanOrEqual(timing.linesEnd-100);
-    expect(timing.meteorEnd - timing.meteorStart).toBeGreaterThanOrEqual(1900);
-    expect(4800 - timing.meteorEnd).toBeGreaterThanOrEqual(500);
+    expect(timing.meteorStart).toBeGreaterThanOrEqual(timing.linesEnd+500);
+    expect(timing.meteorEnd - timing.meteorStart).toBeGreaterThanOrEqual(500);
+    expect(timing.meteorEnd - timing.meteorStart).toBeLessThanOrEqual(800);
+    expect(4800 - timing.meteorEnd).toBeGreaterThanOrEqual(1000);
     expect(timing.early.opacity).toBeGreaterThan(.7);
-    expect(timing.late.opacity).toBeGreaterThan(.7);
+    expect(timing.late.opacity).toBeGreaterThan(.55);
     expect(timing.early.x - timing.late.x).toBeGreaterThan(35);
     expect(timing.late.y - timing.early.y).toBeGreaterThan(25);
     for (const sample of [timing.early,timing.late]) {
