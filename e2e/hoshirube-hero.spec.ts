@@ -12,7 +12,7 @@ test('the refined first view keeps a clear original mark, title, invitation and 
     await expect(open).toBeVisible();
     const [mark, heading, button, horizon] = await Promise.all([
         logo.boundingBox(), title.boundingBox(), open.boundingBox(),
-        hero.locator('[class*="_earth_"]').boundingBox(),
+        hero.locator('[data-hoshi-horizon]').boundingBox(),
     ]);
     expect(mark!.width).toBeGreaterThanOrEqual(180);
     expect(heading!.y - (mark!.y + mark!.height)).toBeLessThan(16);
