@@ -146,7 +146,7 @@ jobs:
       - name: Smoke-test Japanese and English production pages
         env:
           PAGES_ORIGIN: https://wakato-lp.pages.dev
-          WORKER_ORIGIN: https://living-planet.nitr0yukkuri.workers.dev
+          WORKER_ORIGIN: https://living-planet.tsaba.workers.dev
         run: |
           node --input-type=module <<'NODE'
           const localizedChecks = {

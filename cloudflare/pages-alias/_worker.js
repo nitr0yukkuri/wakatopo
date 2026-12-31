@@ -1,5 +1,6 @@
-const UPSTREAM_ORIGIN = "https://living-planet.nitr0yukkuri.workers.dev";
+const UPSTREAM_ORIGIN = "https://living-planet.tsaba.workers.dev";
 const LEGACY_HOSTS = new Set([
+  "living-planet.tsaba.workers.dev",
   "living-planet.nitr0yukkuri.workers.dev",
   "wakato.tech",
   "www.wakato.tech",
