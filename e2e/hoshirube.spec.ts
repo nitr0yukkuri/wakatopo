@@ -1,25 +1,32 @@
 import { expect, test } from '@playwright/test';
 
-test('the work list enters the same 2D sky and the reading sample is reversible', async ({ page }) => {
+test('the work list enters the longer 2D sky and the original reading atlas is visible', async ({ page }) => {
     await page.goto('/?lang=ja&weather=Rain&season=summer', { waitUntil: 'domcontentloaded' });
     const work = page.locator('a[href^="/hoshirube"]').filter({ has: page.getByRole('heading', {name:'ほしるべ'}) });
     await expect(work).toHaveCount(1);
+    const start = Date.now();
     await work.click();
     const passage = page.locator('[data-hoshi-sky="passage"]');
     await expect(passage).toHaveAttribute('data-weather','Rain');
+    await expect(passage.locator('[data-hoshi-arrival-atlas]')).toBeVisible();
     const coordinate = await passage.locator('span[style]').first().getAttribute('style');
     const sky = page.locator('[data-hoshi-sky="page"]');
     await expect(sky).toHaveAttribute('data-weather','Rain');
     await expect(sky).toHaveAttribute('data-season','summer');
     await expect(sky.locator('span[style]').first()).toHaveAttribute('style',coordinate!);
     await expect(passage).toHaveCount(0);
-    const sample = page.getByRole('button',{name:'読んだあとの星座を見る'});
-    await expect(page.locator('[data-reading-path]')).toHaveCount(0);
-    await sample.click();
-    await expect(sample).toHaveAttribute('aria-pressed','true');
+    expect(Date.now() - start).toBeGreaterThanOrEqual(2000);
+    const atlas = page.locator('[data-original-atlas]');
+    await atlas.scrollIntoViewIfNeeded();
+    await expect(atlas.locator('canvas')).toBeVisible();
+    await expect(atlas.getByRole('button')).toHaveCount(9);
     await expect(page.locator('[data-reading-path]')).toBeVisible();
-    await sample.click();
-    await expect(page.locator('[data-reading-path]')).toHaveCount(0);
+    await expect(page.getByRole('button',{name:'読んだあとの星座を見る'})).toHaveCount(0);
+    await expect(page.locator('#story details')).toHaveCount(0);
+    await expect(page.getByText('技育CAMP版ではテックリードを担当。')).toBeVisible();
+    await expect(atlas.getByRole('button',{name:/哲学/})).toHaveCSS('opacity','1');
+    await atlas.getByRole('button',{name:/哲学/}).click();
+    await expect(atlas.getByRole('button',{name:/哲学/})).toHaveAttribute('aria-pressed','true');
     await expect(page.getByRole('link',{name:/ほしるべを開く/})).toHaveAttribute('href','https://hoshirube.vercel.app/');
 });
 
@@ -40,7 +47,11 @@ test('English mobile menu supports reduced motion and keeps the star map within 
     await expect(page.locator('main[lang="en"]')).toBeVisible();
     await expect(page.locator('[data-hoshi-sky="page"]')).toHaveAttribute('data-season','winter');
     await expect(page.locator('html')).not.toHaveAttribute('data-seen-hoshi-passage','yes');
-    await page.getByRole('button',{name:'Show a sample reading path'}).click();
+    await expect(page.getByText('I led the technical work on the Giiku CAMP edition.')).toBeVisible();
+    await page.locator('[data-original-atlas]').scrollIntoViewIfNeeded();
+    await expect(page.locator('[data-original-atlas]').getByRole('button',{name:/Philosophy/})).toHaveCSS('opacity','1');
+    await page.locator('[data-original-atlas]').getByRole('button',{name:/Philosophy/}).click();
+    await expect(page.locator('[data-original-atlas]').getByRole('button',{name:/Philosophy/})).toHaveAttribute('aria-pressed','true');
     await expect(page.locator('[data-reading-path]')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
@@ -52,7 +63,7 @@ test('direct links hydrate without errors and tint only the two background light
         await page.goto('/hoshirube?lang=en&weather=' + weather + '&season=' + season);
         const sky = page.locator('[data-hoshi-sky="page"]');
         await expect(sky).toHaveAttribute('data-season', season);
-        await page.getByRole('button', { name: 'Show a sample reading path' }).click();
+        await page.locator('[data-original-atlas]').scrollIntoViewIfNeeded();
         await expect(page.locator('[data-reading-path]')).toBeVisible();
         return sky.evaluate(el => {
             const css = getComputedStyle(el);
@@ -65,4 +76,23 @@ test('direct links hydrate without errors and tint only the two background light
     expect(summer[1]).not.toEqual(winter[1]);
     expect(summer[2]).not.toEqual(winter[2]);
     expect(errors).toEqual([]);
+});
+
+test('the original atlas keeps all nine themes available without WebGL', async ({ page }) => {
+    await page.addInitScript(() => {
+        const getContext = HTMLCanvasElement.prototype.getContext;
+        // Prevent only WebGL contexts, retaining the normal HTML fallback.
+        HTMLCanvasElement.prototype.getContext = function(this: HTMLCanvasElement, type: string, ...args: unknown[]) {
+            if (type === 'webgl2' || type === 'webgl') return null;
+            return Reflect.apply(getContext, this, [type, ...args]);
+        } as typeof HTMLCanvasElement.prototype.getContext;
+    });
+    await page.setViewportSize({width:390,height:844});
+    await page.goto('/hoshirube?lang=en');
+    const atlas = page.locator('[data-original-atlas]');
+    await atlas.scrollIntoViewIfNeeded();
+    await expect(atlas.getByRole('status')).toContainText('This device cannot render the map.');
+    await expect(atlas.getByRole('button')).toHaveCount(9);
+    await atlas.getByRole('button', { name: /Technology/ }).click();
+    await expect(atlas.getByRole('button', { name: /Technology/ })).toHaveAttribute('aria-pressed','true');
 });

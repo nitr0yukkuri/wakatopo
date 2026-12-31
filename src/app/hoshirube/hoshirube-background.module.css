@@ -77,11 +77,21 @@
 .sky[data-season="summer"] { --season-glow: 23 74 133; }
 .sky[data-season="autumn"] { --season-glow: 65 52 117; }
 .sky[data-season="winter"] { --season-glow: 38 71 151; }
-/* A single arrival cue; no status text or spinner. */
-.passageMeteor { top:30%; right:30%; animation:arrival .8s cubic-bezier(.15,.68,.28,1) both; }
+/* Only on entry: original spark/meteor style plus original genre connections. */
+.sky[data-hoshi-sky="passage"] .star { animation-duration:1.65s; filter:drop-shadow(0 0 4px #a7c9ff8c); }
+.arrivalAtlas { position:absolute; left:50%; top:50%; width:min(67vw,530px); height:min(53vh,420px); transform:translate(-50%,-50%); overflow:visible; animation:atlasPresence 2.4s ease both; }
+.arrivalLine { stroke:#9cc4ff; stroke-width:1; vector-effect:non-scaling-stroke; stroke-opacity:.52; stroke-dasharray:1; stroke-dashoffset:1; animation:atlasTrace .52s cubic-bezier(.22,.64,.3,1) both; }
+.arrivalPoint { opacity:0; animation:atlasStar .78s ease both; }
+@keyframes atlasTrace { to { stroke-dashoffset:0; } }
+@keyframes atlasPresence { 0% { opacity:0; } 18%,86% { opacity:1; } 100% { opacity:.15; } }
+@keyframes atlasStar { 0% { opacity:0; } 45% { opacity:1; } 70% { opacity:.67; } 100% { opacity:.93; } }
+.passageMeteor { top:15%; right:15%; animation:arrival 2.4s ease-out both; }
 @keyframes arrival {
-  0% { opacity:0; transform:translate(64px,-38px) rotate(-36deg) scaleX(.3); }
-  38% { opacity:.95; }
-  100% { opacity:0; transform:translate(-72px,61px) rotate(-36deg) scaleX(.72); }
+  0%,18% { opacity:0; transform:translate(64px,-50px) rotate(-38deg); }
+  25% { opacity:.65; }
+  34% { opacity:1; }
+  78%,100% { opacity:0; transform:translate(-160px,160px) rotate(-38deg); }
 }
-@media(prefers-reduced-motion:reduce) { .passageMeteor { animation:none; } }
+@media(prefers-reduced-motion:reduce) {
+  .sky[data-hoshi-sky="passage"] .star,.arrivalAtlas,.arrivalLine,.arrivalPoint,.passageMeteor { animation:none; }
+}

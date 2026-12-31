@@ -114,7 +114,7 @@ function getNavigationPlan(
         return {
             path: '/hoshirube?' + buildWorldStateQuery(state, lang),
             transition: 'hoshirube-sky',
-            routeDelay: 740,
+            routeDelay: 2400,
             clearDelay: 0,
         };
     }
