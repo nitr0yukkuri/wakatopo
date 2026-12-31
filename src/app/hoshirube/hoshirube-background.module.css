@@ -78,21 +78,24 @@
 .sky[data-season="autumn"] { --season-glow: 65 52 117; }
 .sky[data-season="winter"] { --season-glow: 38 71 151; }
 /* Only on entry: original spark/meteor style plus original genre connections. */
-.sky[data-hoshi-sky="passage"] .star { animation-duration:1.65s; filter:drop-shadow(0 0 4px #a7c9ff8c); }
-.arrivalAtlas { position:absolute; left:50%; top:50%; width:min(67vw,530px); height:min(53vh,420px); transform:translate(-50%,-50%); overflow:visible; animation:atlasPresence .8s ease-out both; }
-.arrivalLines { animation:atlasReveal 1.8s ease-in-out both; }
+.sky[data-hoshi-sky="passage"] .star { animation-duration:4s; filter:drop-shadow(0 0 4px #a7c9ff8c); }
+.arrivalAtlas { position:absolute; left:50%; top:50%; width:min(67vw,530px); height:min(53vh,420px); transform:translate(-50%,-50%); overflow:visible; animation:atlasPresence 1.35s ease-out both; }
+.arrivalLines { animation:atlasReveal 2.05s ease-in-out both; }
 .arrivalLine { stroke:#80b3ff; stroke-width:1; vector-effect:non-scaling-stroke; }
 .arrivalPoint { animation:atlasTwinkle 3.93s ease-in-out infinite; }
 @keyframes atlasReveal { 0%,15% { opacity:0; } 45% { opacity:.35; } 100% { opacity:1; } }
 @keyframes atlasPresence { from { opacity:0; } to { opacity:1; } }
 /* Original point shader brightness oscillates around .86 by just .14. */
 @keyframes atlasTwinkle { 0%,100% { opacity:.72; } 50% { opacity:1; } }
-.passageMeteor { top:15%; right:15%; animation:arrival 2.4s ease-out both; }
+/* The constellation is nearly settled when the meteor begins to glow.
+   After the meteor leaves, let the still sky breathe before revealing the
+   destination. Together with entranceTiming this keeps the beats distinct. */
+.passageMeteor { top:15%; right:15%; animation:arrival 2.2s linear 1.85s both; }
 @keyframes arrival {
-  0%,18% { opacity:0; transform:translate(64px,-50px) rotate(-38deg); }
-  25% { opacity:.65; }
-  34% { opacity:1; }
-  78%,100% { opacity:0; transform:translate(-160px,160px) rotate(-38deg); }
+  0%,8% { opacity:0; transform:translate(64px,-50px) rotate(-38deg); }
+  19% { opacity:.65; }
+  33% { opacity:1; }
+  90%,100% { opacity:0; transform:translate(-160px,160px) rotate(-38deg); }
 }
 @media(prefers-reduced-motion:reduce) {
   .sky[data-hoshi-sky="passage"] .star,.arrivalAtlas,.arrivalLines,.arrivalPoint,.passageMeteor { animation:none; }
