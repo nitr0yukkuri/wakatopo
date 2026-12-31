@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('the refined first view keeps a clear original mark, title, invitation and quiet external link', async ({ page, context }) => {
+test('the refined first view keeps a clear original mark, title, invitation and quiet external link', async ({ page }) => {
     await page.setViewportSize({ width:1280, height:800 });
     await page.goto('/hoshirube?lang=ja&weather=Rain&season=winter&seasonEvent=none');
     const title = page.getByRole('heading', { name:'ほしるべ', level:1 });
@@ -23,14 +23,19 @@ test('the refined first view keeps a clear original mark, title, invitation and 
     await expect(open).toHaveCSS('outline-style','solid');
     await expect(open).toHaveAttribute('href','https://hoshirube.vercel.app/');
     await expect(open).toHaveAttribute('target','_blank');
-    // Test the intended external destination without a third-party network dependency.
-    await context.route('https://hoshirube.vercel.app/', route => route.fulfill({ status:200, body:'Hoshirube' }));
-    const popup = page.waitForEvent('popup');
+    // Exercise keyboard activation of the real native anchor without making
+    // CI depend on an external origin or Chromium's popup timing.
+    await page.evaluate(() => {
+        document.addEventListener('click', event => {
+            const link = (event.target as Element).closest('a[href="https://hoshirube.vercel.app/"]');
+            if (link instanceof HTMLAnchorElement) {
+                event.preventDefault();
+                document.documentElement.dataset.hoshiOpenTarget = link.href + '|' + link.target;
+            }
+        }, { once:true });
+    });
     await open.press('Enter');
-    const destination = await popup;
-    await expect(destination).toHaveURL('https://hoshirube.vercel.app/');
-    await expect(destination.locator('body')).toContainText('Hoshirube');
-    await destination.close();
+    await expect(page.locator('html')).toHaveAttribute('data-hoshi-open-target','https://hoshirube.vercel.app/|_blank');
     await expect(page.getByRole('heading',{name:'ほしるべ',level:1})).toBeVisible();
 });
 

@@ -37,7 +37,7 @@ export default async function HoshirubePage({ searchParams }: SeoPageProps) {
                 <Link href={localizedPath('/',lang)} className={styles.back}><span aria-hidden="true">←</span> {t.back}</Link>
                 <div className={styles.horizon} aria-hidden="true"><div className={styles.earth} /></div>
                 <div className={styles.identity}>
-                    <Image src="/hoshirube/book-comet.webp" width={189} height={140} alt="" preload unoptimized className={styles.logo} />
+                    <Image src="/hoshirube/book-comet.webp" width={160} height={119} alt="" preload unoptimized className={styles.logo} />
                     <h1 id="hoshirube-title" className={styles.title} aria-label={t.name}>
                         {Array.from(t.name).map((letter, index) => (
                             <span key={index} className={styles.letter} aria-hidden="true"
