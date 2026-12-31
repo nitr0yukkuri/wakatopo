@@ -4,18 +4,45 @@ test('the work list enters the longer 2D sky and the original reading atlas is v
     await page.goto('/?lang=ja&weather=Rain&season=summer', { waitUntil: 'domcontentloaded' });
     const work = page.locator('a[href^="/hoshirube"]').filter({ has: page.getByRole('heading', {name:'ほしるべ'}) });
     await expect(work).toHaveCount(1);
-    const start = Date.now();
+    await page.evaluate(() => {
+        const time = { mounted: 0, removed: 0 };
+        Object.assign(window, { hoshirubeTestTiming: time });
+        const observer = new MutationObserver(() => {
+            const passage = document.querySelector('[data-hoshi-arrival-atlas]');
+            if (passage && !time.mounted) time.mounted = performance.now();
+            if (!passage && time.mounted && !time.removed) {
+                time.removed = performance.now();
+                observer.disconnect();
+            }
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+    });
     await work.click();
     const passage = page.locator('[data-hoshi-sky="passage"]');
     await expect(passage).toHaveAttribute('data-weather','Rain');
-    await expect(passage.locator('[data-hoshi-arrival-atlas]')).toBeVisible();
+    const entranceAtlas = passage.locator('[data-hoshi-arrival-atlas]');
+    await expect(entranceAtlas).toBeVisible();
+    const choreography = await entranceAtlas.evaluate(el => {
+        const lines = el.querySelector('line')?.parentElement;
+        const meteor = el.parentElement?.querySelector('[class*="passageMeteor"]');
+        const timing = (node: Element | null | undefined) => node?.getAnimations()[0]?.effect?.getComputedTiming();
+        return { star: timing(el)?.duration, linesEnd: timing(lines)?.endTime, meteorStart: timing(meteor)?.delay, meteorEnd: timing(meteor)?.endTime };
+    });
+    expect(choreography.star).toBeGreaterThanOrEqual(1300);
+    expect(choreography.linesEnd).toBeGreaterThanOrEqual(2000);
+    expect(choreography.meteorStart).toBeGreaterThanOrEqual(1800);
+    expect(choreography.meteorEnd).toBeLessThan(4200);
     const coordinate = await passage.locator('span[style]').first().getAttribute('style');
     const sky = page.locator('[data-hoshi-sky="page"]');
     await expect(sky).toHaveAttribute('data-weather','Rain');
     await expect(sky).toHaveAttribute('data-season','summer');
     await expect(sky.locator('span[style]').first()).toHaveAttribute('style',coordinate!);
     await expect(passage).toHaveCount(0);
-    expect(Date.now() - start).toBeGreaterThanOrEqual(2000);
+    const elapsed = await page.evaluate(() => {
+        const { mounted, removed } = (window as unknown as { hoshirubeTestTiming: { mounted: number; removed: number } }).hoshirubeTestTiming;
+        return removed - mounted;
+    });
+    expect(elapsed).toBeGreaterThanOrEqual(4000);
     const atlas = page.locator('[data-original-atlas]');
     await atlas.scrollIntoViewIfNeeded();
     await expect(atlas.locator('canvas')).toBeVisible();
