@@ -4,7 +4,21 @@ test('the work list enters the longer 2D sky and the original reading atlas is v
     await page.goto('/?lang=ja&weather=Rain&season=summer', { waitUntil: 'domcontentloaded' });
     const work = page.locator('a[href^="/hoshirube"]').filter({ has: page.getByRole('heading', {name:'ほしるべ'}) });
     await expect(work).toHaveCount(1);
-    const start = Date.now();
+    // Measure the mounted passage itself, not network fetch or click latency.
+    await page.evaluate(() => {
+        const timing = { mounted:0, exiting:0, removed:0 };
+        Object.assign(window, { hoshiEntranceTiming:timing });
+        const observer = new MutationObserver(() => {
+            const passage = document.querySelector('[data-hoshi-sky="passage"]');
+            if (passage && !timing.mounted) timing.mounted = performance.now();
+            if (passage?.getAttribute('data-hoshi-exiting') === 'true' && !timing.exiting) timing.exiting = performance.now();
+            if (!passage && timing.mounted && !timing.removed) {
+                timing.removed = performance.now();
+                observer.disconnect();
+            }
+        });
+        observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-hoshi-exiting']});
+    });
     await work.click();
     const passage = page.locator('[data-hoshi-sky="passage"]');
     await expect(passage).toHaveAttribute('data-weather','Rain');
@@ -15,7 +29,11 @@ test('the work list enters the longer 2D sky and the original reading atlas is v
     await expect(sky).toHaveAttribute('data-season','summer');
     await expect(sky.locator('span[style]').first()).toHaveAttribute('style',coordinate!);
     await expect(passage).toHaveCount(0);
-    expect(Date.now() - start).toBeGreaterThanOrEqual(2000);
+    const timing = await page.evaluate(() => (window as unknown as {
+        hoshiEntranceTiming: { mounted:number, exiting:number, removed:number }
+    }).hoshiEntranceTiming);
+    expect(timing.exiting - timing.mounted).toBeGreaterThanOrEqual(4750);
+    expect(timing.removed - timing.exiting).toBeGreaterThanOrEqual(700);
     const atlas = page.locator('[data-original-atlas]');
     await atlas.scrollIntoViewIfNeeded();
     await expect(atlas.locator('canvas')).toBeVisible();
@@ -133,6 +151,7 @@ test('the 2D entrance stays visible until a slow destination is ready', async ({
         expect(edges.every(edge => edge.dash === 'none')).toBe(true);
         expect(new Set(edges.map(edge => edge.opacity)).size).toBeGreaterThan(1);
         await expect(arrivalAtlas).toHaveCSS('opacity', '1');
+        await expect(passage.locator('[data-hoshi-arrival-layer]')).toHaveCSS('opacity','1');
         await expect(page.locator('[data-hoshi-sky="page"]')).toHaveCount(0);
         release();
         await expect(page.locator('[data-hoshi-sky="page"]')).toHaveAttribute('data-weather', 'Rain');

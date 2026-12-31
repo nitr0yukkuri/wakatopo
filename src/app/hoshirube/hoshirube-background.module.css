@@ -89,23 +89,60 @@
 .sky[data-season="summer"] { --season-glow: 44 108 115; }
 .sky[data-season="autumn"] { --season-glow: 147 113 72; }
 .sky[data-season="winter"] { --season-glow: 81 114 155; }
-/* Only on entry: original spark/meteor style plus original genre connections. */
-.sky[data-hoshi-sky="passage"] .star { animation-duration:1.65s; filter:drop-shadow(0 0 4px #a7c9ff8c); }
-.arrivalAtlas { position:absolute; left:50%; top:50%; width:min(67vw,530px); height:min(53vh,420px); transform:translate(-50%,-50%); overflow:visible; animation:atlasPresence .8s ease-out both; }
-.arrivalLines { animation:atlasReveal 1.8s ease-in-out both; }
+/* The route is fetched immediately. If it commits during the entry fade,
+   show only its matching starfield; otherwise the hero and scrolled story
+   can flash through the partly transparent veil before the sky forms.
+   This is visibility-only and scoped to the Hoshirube route siblings.
+   Destination mounting/readiness and normal page layout are unaffected. */
+:global(body:has([data-hoshi-sky="passage"]:not([data-hoshi-exiting="true"]))) .sky[data-hoshi-sky="page"] ~ :global(main),
+:global(body:has([data-hoshi-sky="passage"]:not([data-hoshi-exiting="true"]))) .sky[data-hoshi-sky="page"] ~ :global(footer) {
+    visibility:hidden;
+}
+
+/* A passage through the original sky, not a progress indicator:
+   0–.75 s cover the source, .25–1.65 s stars appear, .7–2.2 s lines settle,
+   2.15–4.15 s one meteor drifts across the right sky, then a .65 s pause.
+   The same positions and twinkle period continue in the destination. */
+.sky[data-hoshi-sky="passage"] .star { animation-duration:4s; filter:drop-shadow(0 0 4px #a7c9ff8c); }
+.arrivalLayer { position:absolute; inset:0; opacity:1; transition:opacity .50s ease-in-out; }
+.sky[data-hoshi-exiting="true"] .arrivalLayer { opacity:0; }
+.arrivalAtlas {
+    position:absolute; left:50%; top:50%; width:min(67vw,530px); height:min(53vh,420px);
+    transform:translate(-50%,-50%); overflow:visible;
+    animation:atlasPresence 1.4s ease-out .25s both;
+}
+.arrivalLines { animation:atlasReveal 1.5s ease-in-out .7s both; }
 .arrivalLine { stroke:#80b3ff; stroke-width:1; vector-effect:non-scaling-stroke; }
-.arrivalPoint { animation:atlasTwinkle 3.93s ease-in-out infinite; }
-@keyframes atlasReveal { 0%,15% { opacity:0; } 45% { opacity:.35; } 100% { opacity:1; } }
+.arrivalPoint { animation:atlasTwinkle 4.8s ease-in-out infinite; }
+@keyframes atlasReveal { 0%,14% { opacity:0; } 50% { opacity:.42; } 100% { opacity:1; } }
 @keyframes atlasPresence { from { opacity:0; } to { opacity:1; } }
 /* Original point shader brightness oscillates around .86 by just .14. */
 @keyframes atlasTwinkle { 0%,100% { opacity:.72; } 50% { opacity:1; } }
-.passageMeteor { top:15%; right:15%; animation:arrival 2.4s ease-out both; }
+
+/* Keep the luminous head in frame on small screens. The trajectory is
+   proportional to the viewport, aligned with the same original -38° tail.
+   A linear glide with a soft light envelope reads as a meteor, not a jump. */
+.passageMeteor {
+    top:15%; right:12%; width:clamp(116px,24vw,200px);
+    --travel-x:clamp(100px,20vw,240px);
+    --travel-y:calc(var(--travel-x) * .78);
+    animation:arrival 2s linear 2.15s both;
+}
 @keyframes arrival {
-  0%,18% { opacity:0; transform:translate(64px,-50px) rotate(-38deg); }
-  25% { opacity:.65; }
-  34% { opacity:1; }
-  78%,100% { opacity:0; transform:translate(-160px,160px) rotate(-38deg); }
+    0% {
+        opacity:0;
+        transform:translate3d(calc(var(--travel-x) * .42),calc(var(--travel-y) * -.42),0) rotate(-38deg);
+    }
+    10% { opacity:.18; }
+    25% { opacity:.84; }
+    38%,66% { opacity:1; }
+    84% { opacity:.52; }
+    100% {
+        opacity:0;
+        transform:translate3d(calc(var(--travel-x) * -.58),calc(var(--travel-y) * .58),0) rotate(-38deg);
+    }
 }
 @media(prefers-reduced-motion:reduce) {
-  .sky[data-hoshi-sky="passage"] .star,.arrivalAtlas,.arrivalLines,.arrivalPoint,.passageMeteor { animation:none; }
+    .sky[data-hoshi-sky="passage"] .star,.arrivalAtlas,.arrivalLines,.arrivalPoint,.passageMeteor { animation:none; }
+    .arrivalLayer { transition:none; }
 }

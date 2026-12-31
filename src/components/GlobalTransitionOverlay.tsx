@@ -58,8 +58,9 @@ export default function GlobalTransitionOverlay() {
         <AnimatePresence mode="wait">
             {transitionType === 'hoshirube-sky' && (
                 <motion.div key="hoshirube-sky" data-work-passage="hoshirube"
-                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                    transition={{ duration: 0.48, ease: 'easeInOut' }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1, transition: { duration: 0.75, ease: 'easeInOut' } }}
+                    exit={{ opacity: 0, transition: { duration: 0.85, ease: 'easeInOut' } }}
                     className="fixed inset-0 z-9999 pointer-events-auto" aria-hidden="true">
                     <HoshirubeBackground passage />
                 </motion.div>
