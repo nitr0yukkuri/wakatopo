@@ -35,8 +35,9 @@ void main() {
     float r = length(uv);
     if (r > 0.5) discard;
 
-    float ring = smoothstep(0.5, 0.34, r) - smoothstep(0.34, 0.22, r);
-    float glow = smoothstep(0.42, 0.0, r);
+    // Same historical soft ring, with defined ascending smoothstep edges.
+    float ring = smoothstep(0.22, 0.34, r) - smoothstep(0.34, 0.5, r);
+    float glow = 1.0 - smoothstep(0.0, 0.42, r);
     float alpha = (ring * 0.55 + glow * 0.16) * vAlpha;
 
     vec3 col = mix(vec3(0.74, 0.94, 0.98), vec3(0.95, 1.0, 1.0), ring);
@@ -75,7 +76,7 @@ function AcousticWave() {
 
 function BubbleLayer() {
     const count = 140;
-    const ref = useRef<THREE.Points>(null);
+    const material = useRef<THREE.ShaderMaterial>(null);
     const uniforms = useMemo(() => ({ uTime: { value: 0 } }), []);
 
     const { positions, scales, speeds, seeds } = useMemo(() => {
@@ -96,12 +97,12 @@ function BubbleLayer() {
         return { positions: p, scales: s, speeds: sp, seeds: sd };
     }, [count]);
 
-    useFrame((state) => {
-        uniforms.uTime.value = state.clock.getElapsedTime();
+    useFrame(({ clock }) => {
+        if (material.current) material.current.uniforms.uTime.value = clock.elapsedTime;
     });
 
     return (
-        <points ref={ref}>
+        <points>
             <bufferGeometry>
                 <bufferAttribute attach="attributes-position" args={[positions, 3]} />
                 <bufferAttribute attach="attributes-scale" args={[scales, 1]} />
@@ -109,6 +110,7 @@ function BubbleLayer() {
                 <bufferAttribute attach="attributes-seed" args={[seeds, 1]} />
             </bufferGeometry>
             <shaderMaterial
+                ref={material}
                 vertexShader={bubbleVertexShader}
                 fragmentShader={bubbleFragmentShader}
                 uniforms={uniforms}

@@ -508,17 +508,17 @@ void main() {
     float r = length(uv);
     if (r > 0.5) discard;
 
-    // Smoothstep requires ascending edges. Antialias the rim in screen pixels
-    // instead of scaling its thickness with the bubble diameter.
-    float aa = 0.65 / vPointSize;
-    float rimWidth = clamp(1.1 * uPixelRatio / vPointSize, 0.035, 0.18);
-    float outer = 1.0 - smoothstep(0.46 - aa, 0.46 + aa, r);
-    float inner = 1.0 - smoothstep(0.46 - rimWidth - aa, 0.46 - rimWidth + aa, r);
-    float rim = max(outer - inner, 0.0);
-    float highlight = smoothstep(0.0, 0.42, dot(uv, vec2(-0.65, -0.76)));
-    float alpha = (rim * (0.18 + 0.20 * highlight) + outer * 0.025) * vAlpha;
+    // A soft, uneven shell rather than a constant-width outline. Keep the
+    // water visible through the middle; only the lit shoulder catches light.
+    float aa = max(0.65 / vPointSize, 0.012);
+    float shoulder = clamp(1.05 * uPixelRatio / vPointSize, 0.028, 0.095);
+    float shell = 1.0 - smoothstep(0.0, shoulder + aa, abs(r - 0.435));
+    float light = smoothstep(-0.16, 0.40, dot(uv, vec2(-0.65, -0.76)));
+    float body = 1.0 - smoothstep(0.05, 0.46, r);
+    float glint = 1.0 - smoothstep(0.015, 0.085 + aa, length(uv - vec2(-0.26, -0.29)));
+    float alpha = (shell * (0.055 + 0.24 * light) + body * 0.035 + glint * 0.14) * vAlpha;
 
-    vec3 col = mix(vec3(0.70, 0.94, 0.98), vec3(0.94, 1.0, 1.0), highlight);
+    vec3 col = mix(vec3(0.70, 0.94, 0.98), vec3(0.94, 1.0, 1.0), light);
     gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.30));
 }
 `;
@@ -611,14 +611,16 @@ function OceanSurface() {
 }
 
 function OceanBubbles() {
+    const material = useRef<THREE.ShaderMaterial>(null);
     const uniforms = useMemo(() => ({ uTime: { value: 0 }, uPixelRatio: { value: 1 } }), []);
     const { positions, scales, speeds, seeds } = OCEAN_BUBBLE_DATA;
 
-    useFrame((state) => {
-        // R3F uniforms are mutable GPU inputs, not React state.
-        // eslint-disable-next-line react-hooks/immutability
-        uniforms.uTime.value = state.clock.getElapsedTime();
-        uniforms.uPixelRatio.value = state.gl.getPixelRatio();
+    useFrame(({ clock, gl }) => {
+        // R3F copies the initial uniform descriptors into the material. The GPU
+        // only sees updates made to that mounted material, not the props object.
+        if (!material.current) return;
+        material.current.uniforms.uTime.value = clock.elapsedTime;
+        material.current.uniforms.uPixelRatio.value = gl.getPixelRatio();
     });
 
     return (
@@ -630,6 +632,7 @@ function OceanBubbles() {
                 <bufferAttribute attach="attributes-seed" args={[seeds, 1]} />
             </bufferGeometry>
             <shaderMaterial
+                ref={material}
                 vertexShader={bubbleVertexShader}
                 fragmentShader={bubbleFragmentShader}
                 uniforms={uniforms}
