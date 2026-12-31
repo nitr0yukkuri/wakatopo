@@ -618,7 +618,6 @@ function OceanBubbles() {
         // R3F uniforms are mutable GPU inputs, not React state.
         // eslint-disable-next-line react-hooks/immutability
         uniforms.uTime.value = state.clock.getElapsedTime();
-        // eslint-disable-next-line react-hooks/immutability
         uniforms.uPixelRatio.value = state.gl.getPixelRatio();
     });
 
