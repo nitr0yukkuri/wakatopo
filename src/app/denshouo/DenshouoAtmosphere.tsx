@@ -475,10 +475,12 @@ function FishCursor() {
 
 const bubbleVertexShader = `
 uniform float uTime;
+uniform float uPixelRatio;
 attribute float scale;
 attribute float speed;
 attribute float seed;
 varying float vAlpha;
+varying float vPointSize;
 
 void main() {
     vec3 pos = position;
@@ -489,24 +491,34 @@ void main() {
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
     vAlpha = smoothstep(-22.0, -5.0, mvPosition.z) * (1.0 - smoothstep(-2.0, 2.0, mvPosition.z));
 
-    gl_PointSize = scale * (120.0 / max(0.1, -mvPosition.z));
+    // Bound the on-screen diameter of nearby bubbles at any device pixel ratio.
+    vPointSize = clamp(scale * (120.0 / max(0.1, -mvPosition.z)), 2.0, 38.0) * uPixelRatio;
+    gl_PointSize = vPointSize;
     gl_Position = projectionMatrix * mvPosition;
 }
 `;
 
 const bubbleFragmentShader = `
+uniform float uPixelRatio;
 varying float vAlpha;
+varying float vPointSize;
 
 void main() {
     vec2 uv = gl_PointCoord - vec2(0.5);
     float r = length(uv);
     if (r > 0.5) discard;
 
-    float ring = smoothstep(0.5, 0.34, r) - smoothstep(0.34, 0.2, r);
-    float core = smoothstep(0.34, 0.0, r);
-    float alpha = (ring * 0.50 + core * 0.12) * vAlpha;
+    // Smoothstep requires ascending edges. Antialias the rim in screen pixels
+    // instead of scaling its thickness with the bubble diameter.
+    float aa = 0.65 / vPointSize;
+    float rimWidth = clamp(1.1 * uPixelRatio / vPointSize, 0.035, 0.18);
+    float outer = 1.0 - smoothstep(0.46 - aa, 0.46 + aa, r);
+    float inner = 1.0 - smoothstep(0.46 - rimWidth - aa, 0.46 - rimWidth + aa, r);
+    float rim = max(outer - inner, 0.0);
+    float highlight = smoothstep(0.0, 0.42, dot(uv, vec2(-0.65, -0.76)));
+    float alpha = (rim * (0.18 + 0.20 * highlight) + outer * 0.025) * vAlpha;
 
-    vec3 col = mix(vec3(0.70, 0.94, 0.98), vec3(0.94, 1.0, 1.0), ring);
+    vec3 col = mix(vec3(0.70, 0.94, 0.98), vec3(0.94, 1.0, 1.0), highlight);
     gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.30));
 }
 `;
@@ -599,13 +611,14 @@ function OceanSurface() {
 }
 
 function OceanBubbles() {
-    const uniforms = useMemo(() => ({ uTime: { value: 0 } }), []);
+    const uniforms = useMemo(() => ({ uTime: { value: 0 }, uPixelRatio: { value: 1 } }), []);
     const { positions, scales, speeds, seeds } = OCEAN_BUBBLE_DATA;
 
     useFrame((state) => {
         // R3F uniforms are mutable GPU inputs, not React state.
         // eslint-disable-next-line react-hooks/immutability
         uniforms.uTime.value = state.clock.getElapsedTime();
+        uniforms.uPixelRatio.value = state.gl.getPixelRatio();
     });
 
     return (
