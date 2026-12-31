@@ -96,3 +96,38 @@ test('the original atlas keeps all nine themes available without WebGL', async (
     await atlas.getByRole('button', { name: /Technology/ }).click();
     await expect(atlas.getByRole('button', { name: /Technology/ })).toHaveAttribute('aria-pressed','true');
 });
+
+test('the 2D entrance stays visible until a slow destination is ready', async ({ page }) => {
+    // Delay the actual RSC response, not the animation timer. The overlay
+    // should cover the source until the destination can really render.
+    let entered = false;
+    let release: () => void = () => {};
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    await page.route(url => url.pathname === '/' && url.searchParams.has('seasonEvent') && url.searchParams.has('_rsc'), async route => {
+        // Let the home URL normalization overlap the user's click.
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        await route.continue();
+    });
+    await page.route(url => url.pathname === '/hoshirube' && url.searchParams.has('_rsc'), async route => {
+        entered = true;
+        await gate;
+        await route.continue();
+    });
+    try {
+        await page.goto('/?lang=ja&weather=Rain&season=summer', { waitUntil: 'domcontentloaded' });
+        const work = page.locator('a[href^="/hoshirube"]').filter({ has: page.getByRole('heading', { name: 'ほしるべ' }) });
+        await work.click();
+        await expect.poll(() => entered).toBe(true);
+        const passage = page.locator('[data-work-passage="hoshirube"]');
+        await expect(passage).toBeVisible();
+        // The previous watchdog would uncover the home screen at five seconds.
+        await page.waitForTimeout(5300);
+        await expect(passage).toBeVisible();
+        await expect(page.locator('[data-hoshi-sky="page"]')).toHaveCount(0);
+        release();
+        await expect(page.locator('[data-hoshi-sky="page"]')).toHaveAttribute('data-weather', 'Rain');
+        await expect(passage).toHaveCount(0);
+    } finally {
+        release();
+    }
+});

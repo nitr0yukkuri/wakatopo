@@ -7,6 +7,7 @@ import { type TransitionType } from '@/lib/soundProfile';
 import { useStore } from '@/store';
 import { useWorldState } from '@/components/WorldStateProvider';
 import type { WorldState } from '@/lib/worldStateTypes';
+import { beginHoshirubeEntrance } from '@/app/hoshirube/entranceTiming';
 
 type WorkId = '01' | '02' | '03' | '04' | '05' | '06';
 
@@ -48,8 +49,16 @@ export function useWorkNavigation(lang: 'ja' | 'en') {
         clearTimers();
         const navigationVersion = navigationVersionRef.current;
         setActiveWork(workId);
-        if (workId === '06' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            setTransitionType('none');
+        if (workId === '06') {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                setTransitionType('none');
+            } else {
+                beginHoshirubeEntrance();
+                setTransitionType(plan.transition);
+            }
+            // Start fetching immediately, behind the root overlay. The destination
+            // sky owns reveal timing, so a cold route and the animation overlap
+            // rather than waiting for each other or a transient source component.
             router.push(plan.path);
             return true;
         }
@@ -57,8 +66,6 @@ export function useWorkNavigation(lang: 'ja' | 'en') {
 
         const routeTimer = window.setTimeout(() => {
             router.push(plan.path);
-            // The destination signals when its matching sky has painted.
-            if (workId === '06') return;
 
             const clearTimer = window.setTimeout(() => {
                 // A newer navigation may already own the overlay. Never clear it
@@ -114,7 +121,7 @@ function getNavigationPlan(
         return {
             path: '/hoshirube?' + buildWorldStateQuery(state, lang),
             transition: 'hoshirube-sky',
-            routeDelay: 2400,
+            routeDelay: 0,
             clearDelay: 0,
         };
     }
