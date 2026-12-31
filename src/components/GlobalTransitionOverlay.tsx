@@ -34,7 +34,10 @@ export default function GlobalTransitionOverlay() {
 
         // HMR or an interrupted route change can leave the overlay mounted.
         // The normal navigation timers finish sooner; this is only a safety net.
-        const watchdog = window.setTimeout(() => setTransitionType('none'), 5000);
+        // Hoshirube starts loading as soon as the passage begins. Give an aborted
+        // or stalled network request a bounded recovery window; normal arrivals
+        // are released by their destination, not by this watchdog.
+        const watchdog = window.setTimeout(() => setTransitionType('none'), transitionType === 'hoshirube-sky' ? 15_000 : 5000);
         return () => window.clearTimeout(watchdog);
     }, [setTransitionType, transitionType]);
 

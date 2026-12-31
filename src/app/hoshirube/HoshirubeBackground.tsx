@@ -2,6 +2,7 @@
 
 import { useEffect, useId } from 'react';
 import { GENRES, CONNECTIONS } from './original-atlas-data';
+import { hoshirubePassageMounted, hoshirubeRevealDelay } from './entranceTiming';
 import { useWorldState } from '@/components/WorldStateProvider';
 import { useStore } from '@/store';
 import styles from './hoshirube-background.module.css';
@@ -42,12 +43,24 @@ function ArrivalConstellation() {
 export default function HoshirubeBackground({ passage = false }: { passage?: boolean }) {
     const { weather, season } = useWorldState();
     useEffect(() => {
-        if (passage || useStore.getState().transitionType !== 'hoshirube-sky') return;
-        const timer = window.setTimeout(() => {
-            if (useStore.getState().transitionType === 'hoshirube-sky') {
+        if (useStore.getState().transitionType !== 'hoshirube-sky') return;
+        if (passage) {
+            hoshirubePassageMounted();
+            return;
+        }
+        // This effect runs only after the actual destination sky mounts.
+        // Re-check the minimum in case the overlay mounted a little later.
+        let timer = 0;
+        const reveal = () => {
+            if (useStore.getState().transitionType !== 'hoshirube-sky') return;
+            const remaining = hoshirubeRevealDelay();
+            if (remaining > 0) {
+                timer = window.setTimeout(reveal, remaining + 16);
+            } else {
                 useStore.getState().setTransitionType('none');
             }
-        }, 100);
+        };
+        timer = window.setTimeout(reveal, Math.max(100, hoshirubeRevealDelay()));
         return () => window.clearTimeout(timer);
     }, [passage]);
     return (
