@@ -1,4 +1,4 @@
-.stage { width:100%; min-width:0; }
+.stage { width:100%; min-width:0; margin:0; }
 /* Same visual footprint as the former portfolio figure; actual Hoshirube map inside. */
 .map { width:100%; aspect-ratio:460/295; min-height:225px; position:relative; container-type:inline-size; --gold:#ffb867; --ln:rgba(130,170,255,.3); --mut:#8fa3cc; font:15px/1.6 system-ui,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif; }
 /* Original HACKSTAGE_GROST globals.css .gl / .lab / .n, scoped to this figure.
@@ -28,8 +28,9 @@
 .lab.fallback .n { position:relative;left:auto;top:auto;width:auto;height:auto;min-height:44px;padding:5px;border:1px solid var(--ln);border-radius:10px;background:rgba(13,21,42,.9);text-align:left;transform:none!important;opacity:1!important;touch-action:manipulation;margin:0; }
 .lab.fallback .n span { position:static;display:block;transform:none;white-space:normal;font-size:13px; }
 .staticList { position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);place-items:center;padding:12px;list-style:none;color:#b8c8e8; }
-.demo { text-align:center;color:#91a6c7;font-size:.76rem;margin:.3rem 0 0;line-height:1.5; }
+.demo { text-align:right;color:#91a6c7;font-size:.7rem;letter-spacing:.06em;margin:0 0 .2rem;line-height:1.5; }
 .selection { text-align:center;color:#c5d7ed;font-size:.8rem;margin:.3rem 0 0;min-height:1.6em; }
+.selection:empty { margin:0; min-height:0; }
 @container (max-width:760px) {
   .n { width:44px;height:44px;margin:-4px; }
   .n span { white-space:nowrap;line-height:1.4;font-size:13px;letter-spacing:.01em; }

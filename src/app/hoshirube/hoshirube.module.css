@@ -11,12 +11,50 @@
 .back,.down { position:absolute; color:#becada; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; min-height:44px; }
 .back { top:clamp(1rem,3vw,2.5rem); left:clamp(1rem,3vw,2.5rem); gap:.65rem; border:1px solid #a7b9d33d; padding:.42rem .95rem; background:rgb(5 10 26 / 58%); font-size:.8rem; }
 .down { bottom:1rem; left:50%; width:44px; transform:translateX(-50%); font-size:1.2rem; }
-.story { width:min(100% - 3rem,1060px); margin:auto; display:grid; grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); gap:clamp(2rem,6vw,5rem); align-items:center; padding:clamp(4.5rem,10vw,9rem) 0; scroll-margin-top:1rem; }
+/* Match the portfolio's concept → technical stack → source rhythm. The
+   original 9-star map remains the focal point instead of adding more cards. */
+.story { width:min(100% - 3rem,1060px); margin:auto; padding:clamp(4.5rem,10vw,9rem) 0 clamp(1.75rem,4vw,3rem); scroll-margin-top:1rem; }
+.experience { display:grid; grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); gap:clamp(2rem,6vw,5rem); align-items:center; }
 .copy h2 { font-size:clamp(1.65rem,2.8vw,2.5rem); line-height:1.5; letter-spacing:.02em; font-weight:500; text-wrap:balance; }
 .copy p { margin-top:1rem; line-height:1.9; font-size:1rem; color:#bdcbe1; }
 .notes { margin-top:1.2rem; font-size:.88rem; }
 .notes p { margin:.3rem 0; font-size:.9rem; }
 .notes a { display:inline-block; margin-top:.65rem; text-decoration:underline; text-underline-offset:.3em; }
+/* One understated technical credit row, with the same quiet divider and
+   repository call-to-action used by other work pages. */
+.credits {
+    display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) auto;
+    grid-template-areas:"tech role link"; align-items:center; gap:1.5rem 2.5rem;
+    margin-top:clamp(1.75rem,4vw,3rem); padding-top:1.5rem;
+    border-top:1px solid rgb(156 196 255 / 17%);
+}
+.creditList { margin:0; min-width:0; }
+.techCredit { grid-area:tech; }
+.roleCredit { grid-area:role; }
+.creditList dt { color:#a1b8dc; font:500 .7rem/1.5 var(--font-geist-mono), monospace; letter-spacing:.13em; }
+.creditList dd { margin:.4rem 0 0; font-size:.87rem; line-height:1.6; color:#e4efff; }
+.stack ul { display:flex; flex-wrap:wrap; align-items:center; gap:.18rem .65rem; margin:0; padding:0; list-style:none; }
+.stack li { display:flex; align-items:center; white-space:nowrap; }
+.stack li:not(:last-child)::after { content:'·'; color:#90a8d0; margin-left:.65rem; }
+.credits .github {
+    display:inline-flex; gap:.7rem; align-items:center; justify-content:center; min-height:44px;
+    grid-area:link; justify-self:end; white-space:nowrap; margin:0; padding:.6rem 1.2rem;
+    border:1px solid rgb(156 196 255 / 45%); border-radius:999px;
+    background:rgb(18 46 91 / 35%); color:#eaf2ff; text-decoration:none; font-weight:550;
+    transition:background .2s,border-color .2s;
+}
+.credits .github:hover { border-color:#c0d8ff; background:rgb(40 70 125 / 48%); }
+/* Keep the shared portfolio footer and its links. Only this work has a
+   continuous fixed starfield, so fade into its black footer without a seam. */
+.page + footer { border-top:0; background:linear-gradient(180deg,transparent 0%,#050505 5rem); }
 .page a:focus-visible { outline:2px solid #e8ca8a; outline-offset:4px; }
-@media(max-width:740px) { .story { grid-template-columns:1fr; gap:2rem; } .title { margin-top:1.2rem; } }
+@media(max-width:740px) {
+    .experience { grid-template-columns:1fr; gap:1.5rem; }
+    .title { margin-top:1.2rem; }
+    .credits { grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"tech tech" "role link"; gap:.95rem 1rem; padding-top:1.15rem; align-items:end; }
+    .creditList dd { margin:.25rem 0 0; }
+    .stack ul { gap:.1rem .5rem; }
+    .stack li:not(:last-child)::after { margin-left:.5rem; }
+    .credits .github { min-height:44px; padding:.55rem 1rem; }
+}
 @media(forced-colors:active) { .title { color:CanvasText; } }

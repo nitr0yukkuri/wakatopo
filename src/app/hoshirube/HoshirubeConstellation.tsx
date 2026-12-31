@@ -22,7 +22,10 @@ export default function HoshirubeConstellation({ lang }: { lang: 'ja' | 'en' }) 
     const target = useRef<ViewState>({ x: 0, y: 0, z: 1 });
     const requestRender = useRef<() => void>(() => {});
     const selected = worlds.find(w => w.id === selectedId);
-    return <div className={styles.stage}>
+    return <figure className={styles.stage}>
+        <figcaption className={styles.demo}>
+            {lang === 'ja' ? '星図デモ' : 'Constellation demo'}
+        </figcaption>
         <div className={styles.map} data-original-atlas="" data-reading-path="">
             <OriginalUniverseCanvas lang={lang} worlds={worlds} tiers={tiers} completedWorldIds={demoReadIds}
                 suggestedIds={emptyIds} readingLinks={readingLinks} syncLinks={syncLinks}
@@ -30,7 +33,6 @@ export default function HoshirubeConstellation({ lang }: { lang: 'ja' | 'en' }) 
                 onPick={id => setSelectedId(id)} />
             <noscript><ul className={styles.staticList}>{worlds.map(w => <li key={w.id}>{w.name}</li>)}</ul></noscript>
         </div>
-        <p className={styles.demo}>{lang === 'ja' ? '読了後の星座の一例' : 'Sample constellation after reading'}</p>
         <p className={styles.selection} aria-live="polite">{selected?.description ?? ''}</p>
-    </div>;
+    </figure>;
 }
