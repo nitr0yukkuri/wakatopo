@@ -123,6 +123,16 @@ test('the 2D entrance stays visible until a slow destination is ready', async ({
         // The previous watchdog would uncover the home screen at five seconds.
         await page.waitForTimeout(5300);
         await expect(passage).toBeVisible();
+        const arrivalAtlas = passage.locator('[data-hoshi-arrival-atlas]');
+        // All the original edges should be present together after the reveal.
+        // Keep the stars softly visible even on a slower route, not as a
+        // dashed loading indicator that eventually disappears.
+        const edges = await arrivalAtlas.locator('line').evaluateAll(lines =>
+            lines.map(line => ({ dash: getComputedStyle(line).strokeDasharray, opacity: getComputedStyle(line).strokeOpacity })));
+        expect(edges).toHaveLength(12);
+        expect(edges.every(edge => edge.dash === 'none')).toBe(true);
+        expect(new Set(edges.map(edge => edge.opacity)).size).toBeGreaterThan(1);
+        await expect(arrivalAtlas).toHaveCSS('opacity', '1');
         await expect(page.locator('[data-hoshi-sky="page"]')).toHaveCount(0);
         release();
         await expect(page.locator('[data-hoshi-sky="page"]')).toHaveAttribute('data-weather', 'Rain');
