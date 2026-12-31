@@ -8,7 +8,7 @@ import { useStore } from '@/store';
 import { useWorldState } from '@/components/WorldStateProvider';
 import type { WorldState } from '@/lib/worldStateTypes';
 
-type WorkId = '01' | '02' | '03' | '04' | '05';
+type WorkId = '01' | '02' | '03' | '04' | '05' | '06';
 
 type NavigationPlan = {
     path: string;
@@ -17,7 +17,7 @@ type NavigationPlan = {
     clearDelay: number;
 };
 
-const STATIC_PLANS: Record<Exclude<WorkId, '02' | '05'>, Omit<NavigationPlan, 'path'>> = {
+const STATIC_PLANS: Record<Exclude<WorkId, '02' | '05' | '06'>, Omit<NavigationPlan, 'path'>> = {
     '01': { transition: 'warp', routeDelay: 1400, clearDelay: 1000 },
     '03': { transition: 'freeze', routeDelay: 2000, clearDelay: 1000 },
     '04': { transition: 'captcha-lock', routeDelay: 1650, clearDelay: 900 },
@@ -48,10 +48,17 @@ export function useWorkNavigation(lang: 'ja' | 'en') {
         clearTimers();
         const navigationVersion = navigationVersionRef.current;
         setActiveWork(workId);
+        if (workId === '06' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            setTransitionType('none');
+            router.push(plan.path);
+            return true;
+        }
         setTransitionType(plan.transition);
 
         const routeTimer = window.setTimeout(() => {
             router.push(plan.path);
+            // The destination signals when its matching sky has painted.
+            if (workId === '06') return;
 
             const clearTimer = window.setTimeout(() => {
                 // A newer navigation may already own the overlay. Never clear it
@@ -74,7 +81,7 @@ export function useWorkNavigation(lang: 'ja' | 'en') {
 }
 
 function isWorkId(value: string): value is WorkId {
-    return value === '01' || value === '02' || value === '03' || value === '04' || value === '05';
+    return value === '01' || value === '02' || value === '03' || value === '04' || value === '05' || value === '06';
 }
 
 function getNavigationPlan(
@@ -103,6 +110,15 @@ function getNavigationPlan(
         };
     }
 
+    if (workId === '06') {
+        return {
+            path: '/hoshirube?' + buildWorldStateQuery(state, lang),
+            transition: 'hoshirube-sky',
+            routeDelay: 740,
+            clearDelay: 0,
+        };
+    }
+
     if (workId === '05') {
         return {
             path: `/denshouo?${buildWorldStateQuery({ weather: state.weather, season: state.season, seasonEvent: state.seasonEvent }, lang)}`,
@@ -113,7 +129,7 @@ function getNavigationPlan(
     }
 
     const staticPlan = STATIC_PLANS[workId];
-    const paths: Record<Exclude<WorkId, '02' | '05'>, string> = {
+    const paths: Record<Exclude<WorkId, '02' | '05' | '06'>, string> = {
         '01': `/github-planet?lang=${lang}`,
         '03': `/coldkeep?lang=${lang}`,
         '04': `/recaptcha-game?lang=${lang}`,

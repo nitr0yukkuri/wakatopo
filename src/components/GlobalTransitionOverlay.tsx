@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import dynamic from 'next/dynamic';
 import { useWorldState } from '@/components/WorldStateProvider';
+import HoshirubeBackground from '@/app/hoshirube/HoshirubeBackground';
 import SeasonalAtmosphereOverlay from '@/components/dom/SeasonalAtmosphereOverlay';
 
 // Lazy load all transition canvases — only loaded when triggered
@@ -52,6 +53,14 @@ export default function GlobalTransitionOverlay() {
 
     return (
         <AnimatePresence mode="wait">
+            {transitionType === 'hoshirube-sky' && (
+                <motion.div key="hoshirube-sky" data-work-passage="hoshirube"
+                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                    transition={{ duration: 0.48, ease: 'easeInOut' }}
+                    className="fixed inset-0 z-9999 pointer-events-auto" aria-hidden="true">
+                    <HoshirubeBackground passage />
+                </motion.div>
+            )}
             {transitionType === 'warp' && (
                 <motion.div
                     key="warp"

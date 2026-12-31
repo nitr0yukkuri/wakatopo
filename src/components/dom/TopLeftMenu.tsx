@@ -16,6 +16,7 @@ const MENU_COMMANDS = {
         { href: '/coldkeep', label: 'COLDKEEP', hint: 'WORK 03' },
         { href: '/recaptcha-game', label: 'RECAPTCHA GAME', hint: 'WORK 04' },
         { href: '/denshouo', label: 'でんしょうお', hint: 'WORK 05' },
+        { href: '/hoshirube', label: 'ほしるべ', hint: 'WORK 06' },
     ],
     en: [
         { href: '/about', label: 'ABOUT', hint: 'PROFILE' },
@@ -24,6 +25,7 @@ const MENU_COMMANDS = {
         { href: '/coldkeep', label: 'COLDKEEP', hint: 'WORK 03' },
         { href: '/recaptcha-game', label: 'RECAPTCHA GAME', hint: 'WORK 04' },
         { href: '/denshouo', label: 'DENSHOUO', hint: 'WORK 05' },
+        { href: '/hoshirube', label: 'HOSHIRUBE', hint: 'WORK 06' },
     ],
 } as const;
 
@@ -50,12 +52,13 @@ export default function TopLeftMenu() {
     const navigateWithTransition = (href: string) => {
         setOpen(false);
 
-        const workIds: Record<string, '01' | '02' | '03' | '04' | '05'> = {
+        const workIds: Record<string, '01' | '02' | '03' | '04' | '05' | '06'> = {
             '/github-planet': '01',
             '/otenkigurashi': '02',
             '/coldkeep': '03',
             '/recaptcha-game': '04',
             '/denshouo': '05',
+            '/hoshirube': '06',
         };
         const workId = workIds[href];
         if (workId && navigateToWork(workId)) return;
