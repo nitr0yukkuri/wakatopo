@@ -1,6 +1,7 @@
 .page { position:relative; z-index:1; color:#e7edf8; font-family:var(--font-base),system-ui,sans-serif; }
 .hero { position:relative; min-height:100svh; display:grid; place-items:center; isolation:isolate; overflow:hidden; padding:5rem 1.25rem; }
-.earth { position:absolute; z-index:-1; bottom:-58%; left:-30%; width:160%; height:70%; border-radius:50%; background:radial-gradient(ellipse at 50% 0,#10224f,#050a1a 70%); box-shadow:0 -2px 6px #7db0ff,0 -10px 50px rgb(70 130 255 / 55%); }
+.horizon { position:absolute; z-index:-1; inset:0; pointer-events:none; mask-image:linear-gradient(to bottom,#000 0 90%,rgba(0,0,0,.65) 95%,transparent 100%); }
+.earth { position:absolute; bottom:-58%; left:-30%; width:160%; height:70%; border-radius:50%; background:radial-gradient(ellipse at 50% 0,#10224f,#050a1a 70%); box-shadow:0 -2px 6px #7db0ff,0 -10px 50px rgb(70 130 255 / 55%); }
 .identity { display:flex; flex-direction:column; align-items:center; text-align:center; }
 .logo { width:clamp(112px,11vw,152px); height:auto; }
 .title { margin:1.8rem 0 0; padding-left:.16em; font-size:clamp(2.65rem,4.2vw,3.9rem); line-height:1.35; font-weight:450; letter-spacing:.16em; background:linear-gradient(115deg,#a9cef0 0%,#f2f5ff 52%,#ead7a6 92%); background-clip:text; color:transparent; filter:drop-shadow(0 0 10px rgb(172 214 255 / 28%)); }
@@ -13,10 +14,9 @@
 .story { width:min(100% - 3rem,1060px); margin:auto; display:grid; grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); gap:clamp(2rem,6vw,5rem); align-items:center; padding:clamp(4.5rem,10vw,9rem) 0; scroll-margin-top:1rem; }
 .copy h2 { font-size:clamp(1.65rem,2.8vw,2.5rem); line-height:1.5; letter-spacing:.02em; font-weight:500; text-wrap:balance; }
 .copy p { margin-top:1rem; line-height:1.9; font-size:1rem; color:#bdcbe1; }
-.notes { margin-top:1.5rem; border-top:1px solid #91a8c53d; font-size:.88rem; }
-.notes summary { cursor:pointer; padding:.9rem 0; color:#c5d7ed; }
+.notes { margin-top:1.2rem; font-size:.88rem; }
 .notes p { margin:.3rem 0; font-size:.9rem; }
 .notes a { display:inline-block; margin-top:.65rem; text-decoration:underline; text-underline-offset:.3em; }
-.page :is(a,summary):focus-visible { outline:2px solid #e8ca8a; outline-offset:4px; }
+.page a:focus-visible { outline:2px solid #e8ca8a; outline-offset:4px; }
 @media(max-width:740px) { .story { grid-template-columns:1fr; gap:2rem; } .title { margin-top:1.2rem; } }
 @media(forced-colors:active) { .title { color:CanvasText; } }
