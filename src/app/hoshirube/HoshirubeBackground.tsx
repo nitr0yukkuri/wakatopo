@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId } from 'react';
-import { GENRES, CONNECTIONS } from './original-atlas-data';
+import { GENRES, CONNECTIONS, starTiersFor } from './original-atlas-data';
 import { hoshirubePassageMounted, hoshirubeRevealDelay } from './entranceTiming';
 import { useWorldState } from '@/components/WorldStateProvider';
 import { useStore } from '@/store';
@@ -19,24 +19,59 @@ function starfield() {
 }
 const stars = starfield();
 
-// The actual nine genre positions/connection edges from Hoshirube, without
-// labels or controls during the two-dimensional arrival animation.
+// The nine genre positions and edges come from Hoshirube. Match the original
+// UniverseCanvas demo's three star tiers, line alpha and point shader: a white
+// core, cubic radial falloff and softly tapered rays. SVG keeps the entrance
+// purely two-dimensional; the interactive WebGL atlas on the work page is separate.
 const byId = new Map(GENRES.map(w => [w.id,w.position]));
+const arrivalTiers = starTiersFor(GENRES, new Set(['art', 'lit', 'phi']), new Set(), { tec: 3, mon: 1, sci: 1 });
+const pointTiers = [
+    { color: '#737fad', radius: .046, brightness: .5, lineAlpha: .1 },
+    { color: '#40c2ff', radius: .078, brightness: .85, lineAlpha: .28 },
+    { color: '#ffb866', radius: .12, brightness: 1, lineAlpha: .7 },
+] as const;
+
 function ArrivalConstellation() {
     const glow = useId();
     return <svg data-hoshi-arrival-atlas="" className={styles.arrivalAtlas} viewBox="-1.1 -1 2.2 2" aria-hidden="true">
-        <defs><radialGradient id={glow}><stop offset="0" stopColor="#ffffff" stopOpacity="1"/><stop offset=".18" stopColor="#c0dbff" stopOpacity=".65"/><stop offset="1" stopColor="#9cc4ff" stopOpacity="0"/></radialGradient></defs>
-        {CONNECTIONS.map(([a,b],i) => {
-            const p=byId.get(a)!, q=byId.get(b)!;
-            return <line key={a+b} x1={p.x} y1={p.y} x2={q.x} y2={q.y} pathLength="1"
-                className={styles.arrivalLine} style={{animationDelay: (0.25 + i * .10) + 's'}} />;
+        <defs>
+            {pointTiers.map(({ color }, tier) => <radialGradient key={tier} id={`${glow}-${tier}`}>
+                <stop offset="0" stopColor="#ffffff" />
+                <stop offset=".07" stopColor="#ffffff" />
+                <stop offset=".14" stopColor={color} stopOpacity=".51" />
+                <stop offset=".25" stopColor={color} stopOpacity=".34" />
+                <stop offset=".5" stopColor={color} stopOpacity=".1" />
+                <stop offset=".75" stopColor={color} stopOpacity=".013" />
+                <stop offset="1" stopColor={color} stopOpacity="0" />
+            </radialGradient>)}
+            <radialGradient id={`${glow}-ray`}>
+                <stop offset="0" stopColor="#ffffff" stopOpacity=".9" />
+                <stop offset=".17" stopColor="#dbeeff" stopOpacity=".65" />
+                <stop offset=".52" stopColor="#b6d5ff" stopOpacity=".23" />
+                <stop offset="1" stopColor="#9cc4ff" stopOpacity="0" />
+            </radialGradient>
+        </defs>
+        <g className={styles.arrivalLines}>
+            {CONNECTIONS.map(([a,b]) => {
+                const p=byId.get(a)!, q=byId.get(b)!;
+                const tier = Math.min(arrivalTiers[a], arrivalTiers[b]);
+                return <line key={a+b} x1={p.x} y1={p.y} x2={q.x} y2={q.y}
+                    className={styles.arrivalLine} strokeOpacity={pointTiers[tier].lineAlpha} />;
+            })}
+        </g>
+        {GENRES.map((w,i) => {
+            const tier = arrivalTiers[w.id];
+            const { radius, brightness } = pointTiers[tier];
+            return <g key={w.id} transform={`translate(${w.position.x} ${w.position.y})`}>
+                <g opacity={brightness}>
+                    <g className={styles.arrivalPoint} style={{animationDelay: (-i * .47) + 's'}}>
+                        <circle r={radius} fill={`url(#${glow}-${tier})`} />
+                        <ellipse rx={radius * .88} ry={radius * .035} fill={`url(#${glow}-ray)`} opacity=".65" />
+                        <ellipse rx={radius * .035} ry={radius * .88} fill={`url(#${glow}-ray)`} opacity=".65" />
+                    </g>
+                </g>
+            </g>;
         })}
-        {GENRES.map((w,i) => <g key={w.id} transform={`translate(${w.position.x} ${w.position.y})`}
-            className={styles.arrivalPoint} style={{animationDelay:(i*.09)+'s'}}>
-            <circle r=".12" fill={`url(#${glow})`} />
-            <path d="M-.045 0H.045M0 -.045V.045" stroke="#ceebff" strokeWidth=".0045" strokeLinecap="round" />
-            <circle r=".009" fill="#f0f7ff" />
-        </g>)}
     </svg>;
 }
 
