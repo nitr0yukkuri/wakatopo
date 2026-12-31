@@ -4,10 +4,21 @@
     inset: 0;
     overflow: hidden;
     pointer-events: none;
+    /* A stable midnight zenith, a broad atmospheric veil, and a faint
+       horizon tint. No moving haze, clouds, filters, or new particle layers. */
+    --weather-glow: 36 59 101;
+    --weather-strength: .37;
+    --weather-depth: 100%;
+    --dawn-strength: 0;
+    --season-glow: 63 90 127;
     background:
-        radial-gradient(ellipse at 82% 22%, rgb(var(--weather-glow, 40 70 165) / .45), transparent 52%),
-        radial-gradient(ellipse at 12% 72%, rgb(var(--season-glow, 30 60 140) / .35), transparent 50%),
-        #050a1a;
+        radial-gradient(ellipse 96% 26% at 18% 87%, rgb(186 139 88 / var(--dawn-strength)), transparent 100%),
+        radial-gradient(ellipse 88% 38% at 77% 87%, rgb(var(--season-glow) / .20), transparent 100%),
+        radial-gradient(ellipse 113% var(--weather-depth) at 45% 111%,
+            rgb(var(--weather-glow) / var(--weather-strength)),
+            rgb(var(--weather-glow) / .11) 57%, transparent 100%),
+        linear-gradient(180deg, #050a17 0%, #080f20 62%, #0d1526 100%),
+        #050a17;
 }
 
 .stars {
@@ -66,17 +77,20 @@
     .meteor { animation: none; }
 }
 
-/* Do not tint the UI or change the midnight base. Only two distant glows respond. */
-.sky[data-weather="Rain"] { --weather-glow: 42 66 134; }
-.sky[data-weather="Clouds"] { --weather-glow: 52 66 131; }
-.sky[data-weather="Snow"] { --weather-glow: 55 85 157; }
-.sky[data-weather="Thunder"] { --weather-glow: 64 58 143; }
-.sky[data-weather="Night"] { --weather-glow: 34 54 134; }
-.sky[data-weather="Morning"] { --weather-glow: 59 74 157; }
-.sky[data-season="spring"] { --season-glow: 69 54 137; }
-.sky[data-season="summer"] { --season-glow: 23 74 133; }
-.sky[data-season="autumn"] { --season-glow: 65 52 117; }
-.sky[data-season="winter"] { --season-glow: 38 71 151; }
+/* Weather changes diffusion and hue; the season adds only a trace of
+   colour near the horizon. Keep star colours, UI, and dark zenith intact. */
+.sky[data-weather="Clear"] { --weather-glow: 36 59 101; --weather-strength: .37; --weather-depth: 100%; }
+.sky[data-weather="Night"] { --weather-glow: 30 46 87; --weather-strength: .24; --weather-depth: 84%; }
+.sky[data-weather="Rain"] { --weather-glow: 51 80 98; --weather-strength: .45; --weather-depth: 122%; }
+.sky[data-weather="Clouds"] { --weather-glow: 76 79 89; --weather-strength: .34; --weather-depth: 145%; }
+.sky[data-weather="Snow"] { --weather-glow: 100 126 159; --weather-strength: .32; --weather-depth: 112%; }
+.sky[data-weather="Thunder"] { --weather-glow: 84 60 115; --weather-strength: .47; --weather-depth: 120%; }
+.sky[data-weather="Morning"] { --weather-glow: 128 96 119; --weather-strength: .43; --weather-depth: 82%; --dawn-strength: .19; }
+
+.sky[data-season="spring"] { --season-glow: 111 79 133; }
+.sky[data-season="summer"] { --season-glow: 44 108 115; }
+.sky[data-season="autumn"] { --season-glow: 147 113 72; }
+.sky[data-season="winter"] { --season-glow: 81 114 155; }
 /* Only on entry: original spark/meteor style plus original genre connections. */
 .sky[data-hoshi-sky="passage"] .star { animation-duration:1.65s; filter:drop-shadow(0 0 4px #a7c9ff8c); }
 .arrivalAtlas { position:absolute; left:50%; top:50%; width:min(67vw,530px); height:min(53vh,420px); transform:translate(-50%,-50%); overflow:visible; animation:atlasPresence .8s ease-out both; }
