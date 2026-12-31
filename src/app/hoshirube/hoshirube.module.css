@@ -60,7 +60,22 @@
 .down { bottom:1rem; left:50%; width:44px; transform:translateX(-50%); font-size:1.2rem; }
 /* Match the portfolio's concept → technical stack → source rhythm. The
    original 9-star map remains the focal point instead of adding more cards. */
-.story { width:min(100% - 3rem,1060px); margin:auto; padding:clamp(4.5rem,10vw,9rem) 0 clamp(1.75rem,4vw,3rem); scroll-margin-top:1rem; }
+/* One quiet surface around the existing story and credits. Its outset keeps
+   the original content grid and nine-star canvas at exactly the same width. */
+.story {
+    --panel-outset:clamp(12px,calc((100vw - 1108px) / 2),36px);
+    position:relative; isolation:isolate;
+    width:min(100% - 3rem,1060px); margin:auto;
+    padding:clamp(4.5rem,10vw,9rem) 0 clamp(5rem,8vw,6rem);
+    scroll-margin-top:1rem;
+}
+.story::before {
+    content:""; position:absolute; z-index:-1; pointer-events:none;
+    inset:clamp(2.25rem,6vw,6rem) calc(-1 * var(--panel-outset)) 2.5rem;
+    border-radius:2rem;
+    background:rgb(8 18 36 / 36%);
+    border:1px solid rgb(156 196 255 / 15%);
+}
 .experience { display:grid; grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); gap:clamp(2rem,6vw,5rem); align-items:center; }
 .copy h2 { font-size:clamp(1.65rem,2.8vw,2.5rem); line-height:1.5; letter-spacing:.02em; font-weight:500; text-wrap:balance; }
 .copy p { margin-top:1rem; line-height:1.9; font-size:1rem; color:#bdcbe1; }
@@ -97,6 +112,8 @@
 .page a:focus-visible { outline:2px solid #e8ca8a; outline-offset:4px; }
 @media(max-width:740px) {
     .experience { grid-template-columns:1fr; gap:1.5rem; }
+    /* Inset the text, not the original canvas, from the panel's edge. */
+    .copy,.credits { margin-inline:.75rem; }
     .title { margin-top:.2rem; }
     .credits { grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"tech tech" "role link"; gap:.95rem 1rem; padding-top:1.15rem; align-items:end; }
     .creditList dd { margin:.25rem 0 0; }
