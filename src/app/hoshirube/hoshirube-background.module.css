@@ -12,7 +12,7 @@
     --dawn-strength: 0;
     --season-glow: 63 90 127;
     background:
-        radial-gradient(ellipse 96% 26% at 18% 87%, rgb(186 139 88 / var(--dawn-strength)), transparent 100%),
+        radial-gradient(ellipse 96% 26% at 18% 87%, rgb(var(--dawn-glow, 186 139 88) / var(--dawn-strength)), transparent 100%),
         radial-gradient(ellipse 88% 38% at 77% 87%, rgb(var(--season-glow) / .20), transparent 100%),
         radial-gradient(ellipse 113% var(--weather-depth) at 45% 111%,
             rgb(var(--weather-glow) / var(--weather-strength)),
@@ -85,7 +85,7 @@
 .sky[data-weather="Clouds"] { --weather-glow: 76 79 89; --weather-strength: .34; --weather-depth: 145%; }
 .sky[data-weather="Snow"] { --weather-glow: 100 126 159; --weather-strength: .32; --weather-depth: 112%; }
 .sky[data-weather="Thunder"] { --weather-glow: 84 60 115; --weather-strength: .47; --weather-depth: 120%; }
-.sky[data-weather="Morning"] { --weather-glow: 128 96 119; --weather-strength: .43; --weather-depth: 82%; --dawn-strength: .19; }
+.sky[data-weather="Morning"] { --weather-glow: 95 107 163; --weather-strength: .42; --weather-depth: 96%; --dawn-glow: 187 158 191; --dawn-strength: .13; }
 
 .sky[data-season="spring"] { --season-glow: 111 79 133; }
 .sky[data-season="summer"] { --season-glow: 44 108 115; }
